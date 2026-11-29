@@ -164,6 +164,7 @@
 	}
 
 	function showShareSheet(e) {
+		document.body.classList.add('showsheet');
 		showingShareSheet = true;
 	}
 
@@ -334,6 +335,15 @@
 						check your spelling.
 					</div>
 				{/if}
+				{#if favourites.size > 0}
+					<SharePrompt
+						selectedCount={favourites.size}
+						onShare={showShareSheet}
+						onClear={clearSelectedFavs} />
+				{/if}
+				{#if showingShareSheet}
+					<ShareSheet selectedCount={favourites.size} />
+				{/if}
 			</div>
 		</div>
 
@@ -397,15 +407,6 @@
 			</div>
 		</div>
 	</div>
-	{#if favourites.size > 0}
-		<SharePrompt
-			selectedCount={favourites.size}
-			onShare={showShareSheet}
-			onClear={clearSelectedFavs} />
-	{/if}
-	{#if showingShareSheet}
-		<ShareSheet selectedCount={favourites.size} />
-	{/if}
 </main>
 
 <style>

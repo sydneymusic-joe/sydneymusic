@@ -2,7 +2,7 @@
 	const { selectedCount, onShare, onClear } = $props();
 </script>
 
-<div id="shareprompt">
+<div id="shareprompt" class="right-0 left-0">
 	<button class="share plausible-event-name=Share+Prompt+Click" onclick={onShare}>
 		Share my selections
 		<span>{selectedCount}</span>
@@ -13,6 +13,7 @@
 <style>
 	/* TODO: clean up css properties to prefer tailwind classes */
 	@reference "tailwindcss";
+
 	div {
 		@apply flex flex-row justify-center gap-x-2 p-5;
 		background-color: rgba(255, 255, 255, 0.5);
