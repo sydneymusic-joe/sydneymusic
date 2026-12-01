@@ -1,13 +1,20 @@
 <script>
-	const { selectedCount, onShare, onClear } = $props();
+	const { selectedCount, filterResults, onShare, onClear, onJump } = $props();
 </script>
 
 <div id="shareprompt" class="right-0 left-0">
-	<button class="share plausible-event-name=Share+Prompt+Click" onclick={onShare}>
-		Share my selections
+	<button type="button">
+		Filtered Results
+		<span>{filterResults}</span>
+	</button>
+	<button type="button" class="plausible-event-name=Share+Prompt+Click" onclick={onShare}>
+		My favourited gigs
 		<span>{selectedCount}</span>
 	</button>
-	<button class="clear plausible-event-name=Share+Clear+All" onclick={onClear}>Clear all</button>
+	<button type="button" class="plausible-event-name=Share+Clear+All" onclick={onClear}>
+		Clear filters
+	</button>
+	<button type="button" onclick={onJump}>Jump to top</button>
 </div>
 
 <style>

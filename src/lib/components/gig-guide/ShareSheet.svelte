@@ -47,7 +47,7 @@
 	// TODO: comeback to do this proper without DOM queries
 	function getGigText(gigs) {
 		return Array.from(gigs, (gig) => {
-			const eventcard = gig.nextElementSibling; // The next sibling is the .eventcard
+			const eventcard = gig.previousElementSibling; // The next sibling is the .eventcard
 			const url = eventcard.querySelector('.moreinfo')?.attributes['href'].value ?? null;
 			const supports = eventcard.querySelector('.supports')?.textContent ?? '';
 			return {

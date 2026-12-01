@@ -27,6 +27,9 @@
 	let eventDays = [];
 	let debounce;
 	let gigListElement;
+	let scrollY = $state(0);
+	let windowHeight = $state(0);
+	let hasScrolled = $derived(scrollY >= windowHeight);
 
 	function getSearchParam(key) {
 		return (page.url.searchParams.get(key) ?? '').trim();
@@ -39,33 +42,36 @@
 		freeToggle = getSearchParam('free') === 'true' || getSearchParam('pwyc') === 'true';
 		favToggle = getSearchParam('favs') === 'true';
 
-		if (searchTerm) {
-			gigListElement?.scrollIntoView({
-				behavior: 'auto',
-				block: 'start'
-			});
-		}
-
 		const selectedGigs = localStorage.getItem('selectedgigs');
 
 		if (selectedGigs) {
+			// TODO: filter out the stale gigs in the favourites list
 			selectedGigs.split(',').forEach((id) => favourites.add(id));
+		}
+
+		if (searchTerm && gigListElement) {
+			tick().then(() => {
+				gigListElement.scrollIntoView({
+					behavior: 'auto',
+					block: 'start'
+				});
+			});
 		}
 
 		filterEvents();
 	});
 
+	// TODO tidy this up so we aren't building this reference from DOM queries
 	function buildDOMGigReferences() {
 		const groupNodes = document.querySelectorAll('[data-event-day]');
 
 		eventDays = Array.from(groupNodes, (groupNode) => {
-			// we get the events that have `data-keywords` attribute
 			const eventNodes = groupNode.querySelectorAll('[data-keywords]');
 			return {
 				groupNode,
 				events: Array.from(eventNodes, (el) => ({
 					el,
-					id: el.firstChild.dataset.gigid,
+					id: el.lastChild.dataset.gigid,
 					keywords: (el.dataset.keywords ?? '').toLowerCase(),
 					free: el.dataset.free === 'true',
 					pwyc: el.dataset.pwyc === 'true'
@@ -77,7 +83,6 @@
 	// if we have an empty string
 	function filterEvents() {
 		const term = searchTerm.toLowerCase();
-
 		filterResults = setEventVisibility((event) => {
 			return (
 				(!term || event.keywords.includes(term)) &&
@@ -174,96 +179,127 @@
 		updateSearchParam('s', searchTerm);
 	}
 
-	function handleSearchKeydown(e) {
-		if (e.key === 'Enter') {
-			e.target.blur();
+	function handleSubmit(e) {
+		e.preventDefault();
+		if (searchTerm) {
+			console.log('submitted', searchTerm);
 		}
 	}
+
+	function handleBlur() {
+		if (searchTerm) {
+			console.log('blurred with', searchTerm);
+		}
+	}
+
+	function jumpToTop() {
+		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+		// window.scrollTo({ top: 0, block: 'start', behavior: 'smooth' });
+	}
+	function onFocusSearch(e) {
+		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+	}
 </script>
+
+<svelte:window bind:scrollY bind:innerHeight={windowHeight} />
 
 <SeoSocial title="Gig Guide" />
 
 <main class="min-h-screen w-screen">
-	<!--<div class="flex flex-col justify-end items-start"> <Paragraph variant="sm" class="italic mb-0">Proudly serving Sydney since 2022</Paragraph>
-				<Paragraph variant="xs">
-					Last updated: <span class="">{data.lastUpdated}</span><br />
-					<a href="/gig-guide/latest/" class="font-bold text-ruby underline">View latest updates</a> &raquo;<br />
-					<a href="mailto:gigs@sydneymusic.net" class="text-ruby underline">Send us gig tips</a>
-				</Paragraph>
-
-		</div>-->
-
-	<div
-		class="relative h-48 py-5 md:h-72 md:py-8"
-		style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%">
-		<div class="flex h-full flex-col items-center justify-items-end">
-			<Button
-				href="https://store.sydneymusic.net"
-				class="text-md bg-white"
-				variant="outline"
-				label="T-shirts shipping now!"></Button>
+	<header>
+		<div
+			class="relative h-48 py-5 md:h-72 md:py-8"
+			style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%">
+			<div class="flex h-full flex-col items-center justify-items-end">
+				<Button
+					href="https://store.sydneymusic.net"
+					class="text-md bg-white"
+					variant="outline"
+					label="T-shirts shipping now!"></Button>
+			</div>
 		</div>
-	</div>
+		<!-- header -->
+		<div class="mt-10 place-self-center md:place-self-auto">
+			<div class="flex justify-center">
+				<Heading
+					level={1}
+					variant="md"
+					class="stretch mt-5 mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
+					style="line-height : 1;">
+					Welcome to Sydney’s most comprehensive gig guide
+				</Heading>
+			</div>
+			<div class="text-center font-semibold md:mr-10">
+				There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored below.
+			</div>
+		</div>
+	</header>
 
 	<div class="mx-auto flex max-w-5xl flex-col overflow-x-clip px-5 pt-5 md:flex-row md:pt-10">
-		<div class="contents space-y-5 md:flex md:flex-col">
-			<!-- header -->
-			<div class="place-self-center md:place-self-auto">
-				<div class="flex justify-center md:mr-10">
-					<Heading
-						level={1}
-						variant="md"
-						class="stretch mt-5 mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
-						style="line-height : 1;">
-						Welcome to Sydney’s most comprehensive gig guide
-					</Heading>
-				</div>
-				<div class="text-center font-semibold md:mr-10">
-					There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored
-					below.
-				</div>
-
-				<div class="mt-5">
-					<DonationForm />
-				</div>
-			</div>
+		<section class="contents min-w-2/3 space-y-5 md:flex md:flex-col">
 			<!-- gig guide -->
 			<div bind:this={gigListElement} class="md:pr-10">
-				<div class="my-4 flex flex-col">
-					<header class="mb-2 text-sm font-semibold text-ruby uppercase">Search:</header>
-					<search class="relative mb-8 flex w-full basis-1/2 items-center">
-						<input
-							id="search-input"
-							type="search"
-							value={searchTerm}
-							oninput={handleSearch}
-							onkeydown={handleSearchKeydown}
-							placeholder="Search gigs..."
-							class="w-full rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500" />
-						<button
-							type="button"
-							onclick={clearSearch}
-							class={twJoin(
-								'absolute right-2 size-8 cursor-pointer text-ruby',
-								!searchTerm && 'hidden'
-							)}>
-							✖<span class="sr-only">clear search field</span>
-						</button>
-					</search>
-					<header class="mb-2 text-sm font-semibold text-ruby uppercase">Filter:</header>
-					<div class="filterbox mb-5 w-full">
-						<label for="toggle-freegigs" class="relative flex cursor-pointer items-center">
-							<input
-								type="checkbox"
-								id="toggle-freegigs"
-								class="sr-only"
-								checked={freeToggle}
-								onchange={handleToggleFreeGigs} />
-							Free / pay-what-you-can
+				<section class="mb-4 flex flex-col gap-4">
+					<form rol="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
+						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
+							Search:
 						</label>
-						<FavouritesToggle value={favToggle} onchange={handleToggleFavGigs} />
+						<div class="relative flex w-full items-center">
+							<input
+								id="search-input"
+								onfocus={onFocusSearch}
+								type="search"
+								value={searchTerm}
+								oninput={handleSearch}
+								onblur={handleBlur}
+								placeholder="Search gigs..."
+								class="w-full rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500" />
+							<button
+								type="button"
+								onclick={clearSearch}
+								class={twJoin(
+									'absolute right-2 size-8 cursor-pointer text-ruby',
+									!searchTerm && 'hidden'
+								)}>
+								<span aria-hidden="true">✖</span>
+								<span class="sr-only">clear search</span>
+							</button>
+						</div>
+					</form>
+					<div class="flex flex-col gap-2">
+						<header class="text-sm font-semibold text-ruby uppercase">Filter:</header>
+						<div class="filterbox w-full">
+							<label for="toggle-freegigs" class="relative flex cursor-pointer items-center">
+								<input
+									type="checkbox"
+									id="toggle-freegigs"
+									class="sr-only"
+									checked={freeToggle}
+									onchange={handleToggleFreeGigs} />
+								Free / pay-what-you-can
+							</label>
+							<FavouritesToggle value={favToggle} onchange={handleToggleFavGigs} />
+						</div>
 					</div>
-				</div>
+				</section>
+
+				{#if freeToggle || favToggle || searchTerm}
+					<p
+						class={twJoin(
+							'block',
+							hasScrolled &&
+								'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 py-1 text-center',
+							!hasScrolled && 'text-right',
+							'bg-white text-sm italic'
+						)}>
+						Showing <strong>{filterResults}</strong> of
+						<strong>{data.gigs.totalCount}</strong> total gigs
+						<button
+							class="ml-4 cursor-pointer font-semibold text-ruby hover:underline"
+							onclick={jumpToTop}
+							class:hidden={!hasScrolled}>Jump to top</button>
+					</p>
+				{/if}
 
 				{let index = 0}
 				{#each data.gigs.items as gigDay}
@@ -277,7 +313,6 @@
 							</span>
 							{gigDay.label.split(' ').slice(1).join(' ')}
 						</Heading>
-
 						<ul class="gigs">
 							{#each gigDay.items as event}
 								<li
@@ -286,10 +321,22 @@
 									data-pwyc={event.isPwyc}
 									data-fav={favourites.has(event.id)}
 									class={twJoin(
-										'eventcardhost flex flex-row-reverse gap-2',
+										'eventcardhost flex gap-2',
 										(event.isFree || event.isPwyc) && 'freegig',
 										event.isPwyc && 'pwycgig'
 									)}>
+									<Event
+										name={event.promotedName}
+										gigId={event.id}
+										performers={event.performersListJson}
+										calendarLink={createCalendarLink(event)}
+										venue={event.venue}
+										website={event.ticketUrl}
+										comment={event.furtherInfo}
+										initials={event.furtherInfoContributorInitials}
+										time={event.time}
+										isFree={event.isFree}
+										isPwyc={event.isPwyc} />
 									<button
 										type="button"
 										class={twJoin(
@@ -307,22 +354,10 @@
 											src="/shareability-unselected.svg" />
 										<span class="sr-only">Add to your selections</span>
 									</button>
-									<Event
-										name={event.promotedName}
-										gigId={event.id}
-										performers={event.performersListJson}
-										calendarLink={createCalendarLink(event)}
-										venue={event.venue}
-										website={event.ticketUrl}
-										comment={event.furtherInfo}
-										initials={event.furtherInfoContributorInitials}
-										time={event.time}
-										isFree={event.isFree}
-										isPwyc={event.isPwyc} />
 								</li>
-								{#if !filterResults}
+								{#if !filterResults && index++}
 									<li>
-										<Feedprompt Index={index++} />
+										<Feedprompt Index={index} />
 									</li>
 								{/if}
 							{/each}
@@ -330,28 +365,34 @@
 					</section>
 				{/each}
 				{#if searchTerm && filterResults === 0}
-					<div class="block border border-black bg-yellow-50 p-2 text-sm italic">
+					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
 						Oops! We couldn't find any results for your search. Try using different keywords or
 						check your spelling.
-					</div>
+					</p>
 				{/if}
-				{#if favourites.size > 0}
-					<SharePrompt
-						selectedCount={favourites.size}
-						onShare={showShareSheet}
-						onClear={clearSelectedFavs} />
-				{/if}
-				{#if showingShareSheet}
-					<ShareSheet selectedCount={favourites.size} />
+				{#if searchTerm && filterResults}
+					<p class="my-20 p-2 text-center">
+						You've reached the end of the search results for <strong>'{searchTerm}'.</strong>
+					</p>
 				{/if}
 			</div>
-		</div>
+			<!-- {#if favourites.size > 0} -->
+			<!-- 	<SharePrompt -->
+			<!-- 		{filterResults} -->
+			<!-- 		selectedCount={favourites.size} -->
+			<!-- 		onShare={showShareSheet} -->
+			<!-- 		onClear={clearSelectedFavs} -->
+			<!-- 		onJump={() => {}} /> -->
+			<!-- {/if} -->
+			{#if showingShareSheet}
+				<ShareSheet selectedCount={favourites.size} />
+			{/if}
+		</section>
 
 		<!-- First section -->
-		<div class="contents md:flex md:flex-col">
-			<div class="mb-5 w-87.5 place-self-center md:mb-0"></div>
+		<section class="contents min-w-1/3 md:flex md:flex-col">
 			<!-- right col -->
-			<div class="mt-20 space-y-5">
+			<div class="space-y-5">
 				<Playlist showtitle="true" />
 				<Heading level={3} variant="md" class="notch-left">About this guide</Heading>
 				<div class="prose prose-sm">
@@ -405,7 +446,7 @@
 					<Button label="Other links" href="/links" />
 				</div>
 			</div>
-		</div>
+		</section>
 	</div>
 </main>
 

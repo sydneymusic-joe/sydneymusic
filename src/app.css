@@ -353,7 +353,7 @@ body.selectedonly .day:not(:has(.selected)) ~ .storeplug {
 
 /*header { @apply sticky top-0 py-3; background-color : rgba(255,255,255,0.8); z-index : 100; }*/
 .sticky-header {
-	@apply sticky top-2 z-40 bg-white;
+	@apply sticky top-2 z-10 bg-white;
 	&::before {
 		content: '';
 		background: white;
@@ -691,12 +691,12 @@ body.selectedonly .gigcolumn:not(:has(.sharegig.selected))::after {
 	overflow: visible;
 }
 
-form label {
+form[name=contact] label {
 	font-weight: bold;
 }
 
-form input,
-form textarea {
+form[name=contact] input,
+form[name=contact] textarea {
 	border: solid 2px black;
 	box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5);
 	padding: 10px;
