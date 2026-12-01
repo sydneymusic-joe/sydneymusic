@@ -287,9 +287,9 @@
 				{#if freeToggle || favToggle || searchTerm}
 					<p
 						class={twJoin(
-							'block',
+							'block py-2',
 							hasScrolled &&
-								'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 py-1 text-center',
+								'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 text-center shadow-md',
 							!hasScrolled && 'text-right',
 							'bg-white text-sm italic'
 						)}>
