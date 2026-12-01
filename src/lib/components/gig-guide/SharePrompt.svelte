@@ -7,7 +7,8 @@
 		Share my selections
 		<span>{selectedCount}</span>
 	</button>
-	<button class="clear plausible-event-name=Share+Clear+All" onclick={onClear}>Clear all</button>
+	<button class="clear plausible-event-name=Share+Clear+All" onclick={onClear}
+		>Clear favourites</button>
 </div>
 
 <style>

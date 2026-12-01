@@ -29,7 +29,7 @@
 	let gigListElement;
 	let scrollY = $state(0);
 	let windowHeight = $state(0);
-	let hasScrolled = $derived(scrollY >= windowHeight);
+	let hasScrolled = $derived(scrollY >= Math.floor(windowHeight / 1.5));
 
 	function getSearchParam(key) {
 		return (page.url.searchParams.get(key) ?? '').trim();
@@ -50,11 +50,9 @@
 		}
 
 		if (searchTerm && gigListElement) {
-			tick().then(() => {
-				gigListElement.scrollIntoView({
-					behavior: 'auto',
-					block: 'start'
-				});
+			gigListElement.scrollIntoView({
+				behavior: 'auto',
+				block: 'start'
 			});
 		}
 
@@ -194,11 +192,26 @@
 	}
 
 	function jumpToTop() {
+		clearAllFilters();
 		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
 		// window.scrollTo({ top: 0, block: 'start', behavior: 'smooth' });
 	}
+
 	function onFocusSearch(e) {
+		e.target.setSelectionRange(0, e.target.value.length);
 		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+	}
+
+	function clearAllFilters() {
+		searchTerm = '';
+		favToggle = false;
+		freeToggle = false;
+
+		filterEvents();
+
+		updateSearchParam('s', searchTerm);
+		updateSearchParam('favs', freeToggle);
+		updateSearchParam('free', freeToggle);
 	}
 </script>
 
@@ -253,7 +266,7 @@
 								value={searchTerm}
 								oninput={handleSearch}
 								onblur={handleBlur}
-								placeholder="Search gigs..."
+								placeholder="Search gigs, venues and band names..."
 								class="w-full rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500" />
 							<button
 								type="button"
@@ -285,21 +298,22 @@
 				</section>
 
 				{#if freeToggle || favToggle || searchTerm}
-					<p
+					<div
 						class={twJoin(
-							'block py-2',
-							hasScrolled &&
-								'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 text-center shadow-md',
-							!hasScrolled && 'text-right',
-							'bg-white text-sm italic'
+							'block bg-white py-2 text-sm italic',
+							hasScrolled && !favToggle
+								? 'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 text-center shadow-md'
+								: 'text-right'
 						)}>
-						Showing <strong>{filterResults}</strong> of
-						<strong>{data.gigs.totalCount}</strong> total gigs
+						<p>
+							Showing <strong>{filterResults}</strong> of
+							<strong>{Intl.NumberFormat().format(data.gigs.totalCount)}</strong> gigs
+						</p>
 						<button
-							class="ml-4 cursor-pointer font-semibold text-ruby hover:underline"
+							class="cursor-pointer font-semibold text-ruby hover:underline"
 							onclick={jumpToTop}
-							class:hidden={!hasScrolled}>Jump to top</button>
-					</p>
+							class:hidden={!hasScrolled || favToggle}>Show all gigs and return to top</button>
+					</div>
 				{/if}
 
 				{let index = 0}
@@ -377,15 +391,15 @@
 					</p>
 				{/if}
 			</div>
-			<!-- {#if favourites.size > 0} -->
-			<!-- 	<SharePrompt -->
-			<!-- 		{filterResults} -->
-			<!-- 		selectedCount={favourites.size} -->
-			<!-- 		onShare={showShareSheet} -->
-			<!-- 		onClear={clearSelectedFavs} -->
-			<!-- 		onJump={() => {}} /> -->
-			<!-- {/if} -->
-			{#if showingShareSheet}
+			{#if favourites.size > 0 && favToggle}
+				<SharePrompt
+					{filterResults}
+					selectedCount={favourites.size}
+					onShare={showShareSheet}
+					onClear={clearSelectedFavs}
+					onJump={() => {}} />
+			{/if}
+			{#if showingShareSheet && favToggle}
 				<ShareSheet selectedCount={favourites.size} />
 			{/if}
 		</section>
