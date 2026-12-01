@@ -182,13 +182,14 @@
 	function handleSubmit(e) {
 		e.preventDefault();
 		if (searchTerm) {
-			console.log('submitted', searchTerm);
+			window?.plausible('Gig Search', { props: { gig_search: searchTerm } });
 		}
 	}
 
-	function handleBlur() {
+	function handleBlur(e) {
 		if (searchTerm) {
-			console.log('blurred with', searchTerm);
+			e.preventDefault();
+			e.currentTarget.form.requestSubmit();
 		}
 	}
 
@@ -240,7 +241,7 @@
 			<!-- gig guide -->
 			<div bind:this={gigListElement} class="md:pr-10">
 				<section class="mb-4 flex flex-col gap-4">
-					<form rol="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
+					<form role="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
 						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
 							Search:
 						</label>

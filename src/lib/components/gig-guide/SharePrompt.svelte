@@ -1,26 +1,18 @@
 <script>
-	const { selectedCount, filterResults, onShare, onClear, onJump } = $props();
+	const { selectedCount, onShare, onClear } = $props();
 </script>
 
 <div id="shareprompt" class="right-0 left-0">
-	<button type="button">
-		Filtered Results
-		<span>{filterResults}</span>
-	</button>
-	<button type="button" class="plausible-event-name=Share+Prompt+Click" onclick={onShare}>
-		My favourited gigs
+	<button class="share plausible-event-name=Share+Prompt+Click" onclick={onShare}>
+		Share my selections
 		<span>{selectedCount}</span>
 	</button>
-	<button type="button" class="plausible-event-name=Share+Clear+All" onclick={onClear}>
-		Clear filters
-	</button>
-	<button type="button" onclick={onJump}>Jump to top</button>
+	<button class="clear plausible-event-name=Share+Clear+All" onclick={onClear}>Clear all</button>
 </div>
 
 <style>
 	/* TODO: clean up css properties to prefer tailwind classes */
 	@reference "tailwindcss";
-
 	div {
 		@apply flex flex-row justify-center gap-x-2 p-5;
 		background-color: rgba(255, 255, 255, 0.5);
