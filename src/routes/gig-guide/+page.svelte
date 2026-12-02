@@ -236,7 +236,7 @@
 				<Heading
 					level={1}
 					variant="md"
-					class="stretch mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
+					class="text-stretch mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
 					style="line-height : 1;">
 					Welcome to Sydney’s most comprehensive gig guide
 				</Heading>
@@ -326,7 +326,7 @@
 				{#each data.gigs.items as gigDay}
 					<section class="day flow-root" data-event-day>
 						<div class="sticky-header border-b-2 border-black pb-3">
-							<Heading level={2} variant="md" class="stretch font-normal uppercase">
+							<Heading level={2} variant="md" class="text-stretch font-normal uppercase">
 								<span class="text-ruby">
 									{gigDay.label.split(' ')[0]}
 								</span>

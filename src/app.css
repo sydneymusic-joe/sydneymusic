@@ -189,7 +189,11 @@
 }
 
 .stretch {
-	transform: scaleY(1.9);
+  transform: scaleY(1.9);
+}
+
+.text-stretch {
+  transform: scaleY(1.9);
   transform-origin: top left;
 }
 
