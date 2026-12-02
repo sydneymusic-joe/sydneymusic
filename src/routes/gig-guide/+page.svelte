@@ -14,7 +14,6 @@
 	import FavouritesToggle from '#lib/components/gig-guide/FavouritesToggle.svelte';
 	import SharePrompt from '#lib/components/gig-guide/SharePrompt.svelte';
 	import ShareSheet from '#lib/components/gig-guide/ShareSheet.svelte';
-	import { twJoin } from 'tailwind-merge';
 
 	let { data } = $props();
 	let searchTerm = $state('');
@@ -322,7 +321,7 @@
 					{/if}
 				</section>
 
-				{let index = 0}
+				{let count = 0}
 				{#each data.gigs.items as gigDay}
 					<section class="day flow-root" data-event-day>
 						<div class="sticky-header border-b-2 border-black pb-3">
@@ -334,7 +333,7 @@
 							</Heading>
 						</div>
 						<ul class="gigs pt-4">
-							{#each gigDay.items as event}
+							{#each gigDay.items as event, eventIndex}
 								<li
 									data-keywords={event.keywords}
 									data-free={event.isFree || event.isPwyc}
@@ -357,10 +356,8 @@
 										isPwyc={event.isPwyc} />
 									<button
 										type="button"
-										class={twJoin(
-											'sharegig mb-auto w-5 cursor-pointer',
-											favourites.has(event.id) && 'selected'
-										)}
+										class:selected={favourites.has(event.id)}
+										class="sharegig mb-auto w-5 cursor-pointer"
 										data-gigid={event.id}
 										data-gigStartDate={event.date}
 										onclick={handleFavClick}>
@@ -373,11 +370,10 @@
 										<span class="sr-only">Add to your selections</span>
 									</button>
 								</li>
-								{const promptIndex = ++index}
-								{#if !searchTerm && !favToggle && !freeToggle}
-									<li class:hidden={promptIndex % 9 !== 0}>
-										<Feedprompt Index={promptIndex} />
-									</li>
+								{const promptIndex = count++}
+
+								{#if !searchTerm && !favToggle && !freeToggle && (promptIndex + 1) % 10 === 0}
+									<Feedprompt index={Math.floor(promptIndex / 10)} />
 								{/if}
 							{/each}
 						</ul>

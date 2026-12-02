@@ -2,13 +2,8 @@
 	import DonationForm from './donation-form.svelte';
 	import DonationPrompt from './donation-prompt.svelte';
 	import EmailSignup from './email-signup.svelte';
-	/**
-	 * @typedef {Object} Props
-	 * @property {number} [Index]
-	 */
 
-	/** @type {Props} */
-	let { Index } = $props();
+	const { index } = $props();
 
 	let prompts = [
 		{
@@ -133,29 +128,31 @@
 		}
 	];
 
-	let promptIndex = $derived(Index % prompts.length);
+	let currentPrompt = $derived(prompts[index % prompts.length]);
 </script>
 
-{#if prompts[promptIndex].type === 'component'}
-	{@html prompts[promptIndex].content}
-{:else if prompts[promptIndex].type === 'email'}
-	<div class="mt-5 mb-10">
-		<EmailSignup />
-	</div>
-{:else if prompts[promptIndex].type === 'donorbox'}
-	<div class="mt-5 mb-10">
-		<DonationForm align="center" class="mt-20" />
-	</div>
-{:else if prompts[promptIndex].type === 'donorprompt'}
-	<div>
-		<DonationPrompt />
-	</div>
-{:else if prompts[promptIndex].type === 'text'}
-	<div class="guide-divider">
-		<div></div>
-		<span>
-			{@html prompts[promptIndex].content}
-		</span>
-		<div></div>
-	</div>
-{/if}
+<li>
+	{#if currentPrompt.type === 'component'}
+		{@html currentPrompt.content}
+	{:else if currentPrompt.type === 'email'}
+		<div class="mt-5 mb-10">
+			<EmailSignup />
+		</div>
+	{:else if currentPrompt.type === 'donorbox'}
+		<div class="mt-5 mb-10">
+			<DonationForm align="center" class="mt-20" />
+		</div>
+	{:else if currentPrompt.type === 'donorprompt'}
+		<div>
+			<DonationPrompt />
+		</div>
+	{:else if currentPrompt.type === 'text'}
+		<div class="guide-divider">
+			<div></div>
+			<span>
+				{@html currentPrompt.content}
+			</span>
+			<div></div>
+		</div>
+	{/if}
+</li>
