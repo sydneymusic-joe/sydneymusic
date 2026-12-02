@@ -37,7 +37,7 @@
 		<a href="/" class="mt-3"><Logo size="sm" stickers={false} /></a>
 	</div>
 
-	<nav class="mx-auto mt-5 mb-5 max-w-5xl space-y-5 lg:mt-15 lg:px-5">
+	<nav class="mx-auto mt-5 mb-5 max-w-5xl space-y-5 lg:mt-5 lg:px-5">
 		<div class="flex w-full items-center justify-between">
 			<a href="/" class="hidden shrink-0 lg:block">
 				<Logo size="sm" stickers={false} />
