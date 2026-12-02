@@ -232,17 +232,17 @@
 			</div>
 		</div>
 		<!-- header -->
-		<div class="mt-10 place-self-center md:place-self-auto">
+		<div class="mt-5 place-self-center md:place-self-auto">
 			<div class="flex justify-center">
 				<Heading
 					level={1}
 					variant="md"
-					class="stretch mt-5 mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
+					class="stretch mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
 					style="line-height : 1;">
 					Welcome to Sydney’s most comprehensive gig guide
 				</Heading>
 			</div>
-			<div class="text-center font-semibold md:mr-10">
+			<div class="mt-5 text-center font-semibold">
 				There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored below.
 			</div>
 		</div>
@@ -333,7 +333,7 @@
 								{gigDay.label.split(' ').slice(1).join(' ')}
 							</Heading>
 						</div>
-						<ul class="gigs">
+						<ul class="gigs pt-4">
 							{#each gigDay.items as event}
 								<li
 									data-keywords={event.keywords}
@@ -342,7 +342,7 @@
 									data-fav={favourites.has(event.id)}
 									class:freegig={event.isFree || event.isPwyc}
 									class:pwyc={event.isPwyc}
-									class="eventcardhost flex gap-2 pt-4">
+									class="eventcardhost flex gap-2">
 									<Event
 										name={event.promotedName}
 										gigId={event.id}
