@@ -290,7 +290,10 @@
 									onchange={handleToggleFreeGigs} />
 								Free / pay-what-you-can
 							</label>
-							<FavouritesToggle value={favToggle} onchange={handleToggleFavGigs} />
+							<FavouritesToggle
+								value={favToggle}
+								onchange={handleToggleFavGigs}
+								selectedCount={favourites.size} />
 						</div>
 					</div>
 					{#if freeToggle || favToggle || searchTerm}
