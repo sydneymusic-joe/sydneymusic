@@ -1,0 +1,20 @@
+{
+ "extends": "$app/tsconfig",
+  "include": [
+    "src",
+    "test",
+    "*"
+  ],
+  "exclude": [
+    "src/service-worker"
+  ],
+  "compilerOptions": {
+    "checkJs": false,
+    "allowJs": true,
+    "moduleResolution": "bundler",
+    "paths": {
+      "#lib": ["./src/lib/index.js"],
+      "#lib/*": ["./src/lib/*"]
+    }
+  }
+}

@@ -1,4 +1,8 @@
 <script>
+	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '#lib/components/button.svelte';
 	import Event from '#lib/components/event.svelte';
 	import Feedprompt from '#lib/components/feedprompt.svelte';
@@ -7,156 +11,414 @@
 	import SeoSocial from '#lib/components/seo-social.svelte';
 	import { createCalendarLink } from '#lib/globals.mjs';
 	import DonationForm from '#lib/components/donation-form.svelte';
-	let { data } = $props();
+	import FavouritesToggle from '#lib/components/gig-guide/FavouritesToggle.svelte';
+	import SharePrompt from '#lib/components/gig-guide/SharePrompt.svelte';
+	import ShareSheet from '#lib/components/gig-guide/ShareSheet.svelte';
 
-	let gigCounter = $state(0);
-	let whichPrompt = $state(0);
-	const increment = () => {
-		gigCounter++;
-		return '';
-	};
-	const resetCounter = () => {
-		if (gigCounter > 9) gigCounter = 0;
-		return '';
-	};
-	const incrementDisplay = () => {
-		whichPrompt++;
-		return '';
-	};
-	let gigCount = $derived(
-		data.gigs.reduce(
-			(acc, month) => acc + month.items.reduce((dayAcc, day) => dayAcc + day.items.length, 0),
-			0
-		)
-	);
+	let { data } = $props();
+	let searchTerm = $state('');
+	let freeToggle = $state(false);
+	let favToggle = $state(false);
+	let filterResults = $state(0);
+	let showingShareSheet = $state(false);
+	let favourites = new SvelteSet();
+
+	let eventDays = [];
+	let debounce;
+	let gigListElement;
+
+	function getSearchParam(key) {
+		return (page.url.searchParams.get(key) ?? '').trim();
+	}
+
+	onMount(() => {
+		eventDays = buildDOMGigReferences();
+
+		searchTerm = getSearchParam('s');
+		freeToggle = getSearchParam('free') === 'true' || getSearchParam('pwyc') === 'true';
+		favToggle = getSearchParam('favs') === 'true';
+
+		const selectedGigs = localStorage.getItem('selectedgigs');
+		if (selectedGigs) {
+			selectedGigs
+				.split(',')
+				.filter((id) => eventDays.some((day) => day.events.some((e) => e.id === id)))
+				.forEach((id) => favourites.add(id));
+
+			localStorage.setItem('selectedgigs', [...favourites.values()]);
+		}
+
+		if (searchTerm && gigListElement) {
+			gigListElement.scrollIntoView({
+				behavior: 'auto',
+				block: 'start'
+			});
+		}
+
+		filterEvents();
+	});
+
+	// TODO tidy this up so we aren't building this reference from DOM queries
+	function buildDOMGigReferences() {
+		const groupNodes = document.querySelectorAll('[data-event-day]');
+		return Array.from(groupNodes, (groupNode) => {
+			const eventNodes = groupNode.querySelectorAll('[data-keywords]');
+			return {
+				groupNode,
+				events: Array.from(eventNodes, (el) => ({
+					el,
+					id: el.lastChild.dataset.gigid,
+					keywords: (el.dataset.keywords ?? '').toLowerCase(),
+					free: el.dataset.free === 'true',
+					pwyc: el.dataset.pwyc === 'true'
+				}))
+			};
+		});
+	}
+
+	function filterEvents() {
+		const term = searchTerm.toLowerCase();
+		filterResults = setEventVisibility((event) => {
+			return (
+				(!term || event.keywords.includes(term)) &&
+				(!freeToggle || event.free || event.pwyc) &&
+				(!favToggle || favourites.has(event.id))
+			);
+		});
+	}
+
+	function setEventVisibility(fn) {
+		let totalVisible = 0;
+
+		for (const eventDay of eventDays) {
+			let visibleCount = 0;
+
+			for (const event of eventDay.events) {
+				const isMatch = !!fn(event);
+				event.el.classList.toggle('hidden', !isMatch);
+				if (isMatch) visibleCount++;
+			}
+			eventDay.groupNode.classList.toggle('hidden', visibleCount === 0);
+			totalVisible += visibleCount;
+		}
+
+		return totalVisible;
+	}
+
+	function updateSearchParams(updates) {
+		const url = new URL(page.url);
+
+		for (const [key, value] of Object.entries(updates)) {
+			if (!value) {
+				url.searchParams.delete(key);
+			} else {
+				url.searchParams.set(key, value);
+			}
+		}
+
+		goto(url, { state: page.state, shallow: true, replace: true });
+	}
+
+	function handleSearch(e) {
+		e.preventDefault();
+		searchTerm = e.target.value.trim();
+
+		clearTimeout(debounce);
+		debounce = setTimeout(() => {
+			filterEvents();
+			updateSearchParams({ s: searchTerm });
+		}, 250);
+	}
+
+	function handleToggleFreeGigs(e) {
+		freeToggle = e.currentTarget.checked;
+
+		filterEvents();
+		updateSearchParams({ free: freeToggle });
+	}
+
+	function handleToggleFavGigs(e) {
+		// TODO need to close the sharesheet if it is visible
+		favToggle = e.target.checked;
+
+		filterEvents();
+		updateSearchParams({ favs: favToggle });
+	}
+
+	function handleFavClick(e) {
+		e.target.classList.toggle('selected');
+
+		let gigId = e.currentTarget.dataset.gigid;
+		if (favourites.has(gigId)) {
+			favourites.delete(gigId);
+		} else {
+			favourites.add(gigId);
+		}
+
+		localStorage.setItem('selectedgigs', [...favourites.values()]);
+	}
+
+	function showShareSheet(e) {
+		document.body.classList.add('showsheet');
+		showingShareSheet = true;
+	}
+
+	function clearSelectedFavs() {
+		favourites.clear();
+		favToggle = false;
+
+		filterEvents();
+		updateSearchParams({ favs: false });
+	}
+
+	function clearSearch(e) {
+		searchTerm = '';
+		filterEvents();
+		updateSearchParams({ s: '' });
+	}
+
+	function handleSubmit(e) {
+		e.preventDefault();
+		if (searchTerm) {
+			window?.plausible('Gig Search', { props: { gig_search: searchTerm } });
+		}
+	}
+
+	function handleBlur(e) {
+		if (searchTerm) {
+			e.preventDefault();
+			e.currentTarget.form.requestSubmit();
+		}
+	}
+
+	function jumpToTop(e) {
+		e.preventDefault();
+
+		clearAllFilters(e);
+		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+	}
+
+	function onFocusSearch(e) {
+		e.target.setSelectionRange(0, e.target.value.length);
+		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+	}
+
+	function clearAllFilters(e) {
+		e.preventDefault();
+
+		searchTerm = '';
+		favToggle = false;
+		freeToggle = false;
+
+		filterEvents();
+		updateSearchParams({ s: '', free: false, favs: false });
+	}
 </script>
 
 <SeoSocial title="Gig Guide" />
 
-<main class="min-h-screen w-full">
-	<!--<div class="flex flex-col justify-end items-start">
-				<Paragraph variant="sm" class="italic mb-0">Proudly serving Sydney since 2022</Paragraph>
-				<Paragraph variant="xs">
-					Last updated: <span class="">{data.lastUpdated}</span><br />
-					<a href="/gig-guide/latest/" class="font-bold text-ruby underline">View latest updates</a> &raquo;<br />
-					<a href="mailto:gigs@sydneymusic.net" class="text-ruby underline">Send us gig tips</a>
-				</Paragraph>
-			
-		</div>-->
+<main class="min-h-screen w-screen">
+	<header>
+		<div
+			class="relative h-48 py-5 md:h-72 md:py-8"
+			style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%">
+			<div class="flex h-full flex-col items-center justify-items-end">
+				<Button
+					href="https://store.sydneymusic.net"
+					class="text-md bg-white"
+					variant="outline"
+					label="T-shirts shipping now!"></Button>
+			</div>
+		</div>
+		<!-- header -->
+		<div class="mt-5 place-self-center md:place-self-auto">
+			<div class="flex justify-center">
+				<Heading
+					level={1}
+					variant="md"
+					class="text-stretch mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
+					style="line-height : 1;">
+					Welcome to Sydney’s most comprehensive gig guide
+				</Heading>
+			</div>
+			<div class="mt-5 text-center font-semibold">
+				There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored below.
+			</div>
+		</div>
+	</header>
 
 	<div
-		class="relative h-48 py-5 md:h-72 md:py-8"
-		style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%"
-	>
-		<div class="flex h-full flex-col items-center justify-items-end">
-			<Button
-				href="https://store.sydneymusic.net"
-				class="text-md bg-white"
-				variant="outline"
-				label="T-shirts shipping now!"
-			></Button>
-		</div>
-	</div>
-	<div class="mx-auto flex max-w-5xl flex-col overflow-x-clip px-5 pt-5 md:flex-row md:pt-10">
-		<div class="contents space-y-5 md:flex md:flex-col">
-			<!-- header -->
-			<div class="place-self-center md:place-self-auto">
-				<div class="flex justify-center md:mr-10">
-					<Heading
-						level={1}
-						variant="md"
-						class="stretch mt-5 mb-10 text-center font-normal uppercase sm:max-w-lg md:mt-0"
-						style="line-height : 1;"
-					>
-						Welcome to Sydney’s most comprehensive gig guide
-					</Heading>
-				</div>
-				<div class="text-center font-semibold md:mr-10">
-					There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored
-					below.
-				</div>
-
-				<div class="mt-5">
-					<DonationForm />
-				</div>
-			</div>
+		class="mx-auto flex max-w-5xl flex-col gap-10 overflow-x-clip px-5 pt-5 md:flex-row md:px-5 md:pt-10">
+		<section class="flex-2">
 			<!-- gig guide -->
-			<div class="gigcolumn md:pr-10">
-				<header class="mb-2 text-sm font-semibold text-ruby uppercase">Filter:</header>
-				<div class="filterbox mb-5 w-full">
-					<label for="toggle-freegigs" class="relative flex cursor-pointer items-center">
-						<input type="checkbox" id="toggle-freegigs" class="sr-only" />
-						Free / pay-what-you-can
-					</label>
-					<label for="toggle-selected" class="relative flex cursor-pointer items-center">
-						<input type="checkbox" id="toggle-selected" class="sr-only" />
-						My favourites
-					</label>
-				</div>
-
-				{#each data.gigs as month}
-					<div class="guide-month mb-10">
-						{#each month.items as { label, items }}
-							<Heading
-								level={3}
-								variant="md"
-								class="stretch mt-8 mb-8 border-b border-black font-normal uppercase"
-							>
-								<span class="text-ruby">{label.split(':')[1]}</span>
-								{label.split(':')[0]}
-								{month.label}
-							</Heading>
-							<div class="day">
-								{#each items as event}
-									<div
-										class="eventcardhost flex flex-row-reverse gap-2 {event.isFree || event.isPwyc
-											? 'freegig'
-											: ''} {event.isPwyc ? 'pwycgig' : ''}"
-									>
-										<div
-											data-gigid={event.id}
-											data-gigStartDate={event.date}
-											class="sharegig mt-[3px] w-5 flex-none cursor-pointer"
-										>
-											<img
-												class="w-6"
-												alt="Add to your selections"
-												src="/shareability-unselected.svg"
-											/>
-										</div>
-										<Event
-											name={event.promotedName}
-											gigId={event.id}
-											performers={event.performersListJson}
-											calendarLink={createCalendarLink(event)}
-											venue={event.venue}
-											website={event.ticketUrl}
-											comment={event.furtherInfo}
-											initials={event.furtherInfoContributorInitials}
-											time={event.time}
-											isFree={event.isFree}
-											isPwyc={event.isPwyc}
-										/>
-									</div>
-									{increment()}
-								{/each}
-							</div>
-							{#if gigCounter > 9}
-								<Feedprompt Index={whichPrompt} />
-								{resetCounter()}
-								{incrementDisplay()}
-							{/if}
-						{/each}
+			<div bind:this={gigListElement}>
+				<section class="relative mb-8 flex flex-col gap-4">
+					<form role="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
+						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
+							Search:
+						</label>
+						<div class="relative flex w-full items-center pb-2">
+							<input
+								id="search-input"
+								onfocus={onFocusSearch}
+								type="search"
+								value={searchTerm}
+								oninput={handleSearch}
+								onblur={handleBlur}
+								placeholder="Search for band names, venues and suburbs..."
+								class="w-full rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500" />
+							<button
+								type="button"
+								onclick={clearSearch}
+								class:hidden={!searchTerm}
+								class="absolute right-2 size-8 cursor-pointer text-ruby">
+								<span aria-hidden="true">✖</span>
+								<span class="sr-only">clear search</span>
+							</button>
+						</div>
+					</form>
+					<div class="flex flex-col gap-2">
+						<header class="text-sm font-semibold text-ruby uppercase">Filter:</header>
+						<div class="filterbox w-full">
+							<label for="toggle-freegigs" class="relative flex cursor-pointer items-center">
+								<input
+									type="checkbox"
+									id="toggle-freegigs"
+									class="sr-only"
+									checked={freeToggle}
+									onchange={handleToggleFreeGigs} />
+								Free / pay-what-you-can
+							</label>
+							<FavouritesToggle
+								value={favToggle}
+								onchange={handleToggleFavGigs}
+								selectedCount={favourites.size} />
+						</div>
 					</div>
+					{#if freeToggle || favToggle || searchTerm}
+						<div class="flex flex-col gap-2 md:flex-row md:justify-between">
+							<p>
+								Showing {filterResults} of {Intl.NumberFormat().format(data.gigs.totalCount)} gigs
+							</p>
+							<Button
+								variant="secondary"
+								size="sm"
+								onclick={clearAllFilters}
+								label="Show all gigs" />
+						</div>
+						<div
+							class:hidden={favToggle}
+							class="fixed inset-x-0 bottom-0 z-40 flex flex-col items-center justify-center gap-1 bg-white px-4 py-2 shadow-lg md:flex-row md:gap-4">
+							<p class="">
+								Showing {filterResults} of {Intl.NumberFormat().format(data.gigs.totalCount)} gigs
+							</p>
+							<Button
+								aria-hidden="true"
+								variant="secondary"
+								size="sm"
+								onclick={jumpToTop}
+								label="Show all gigs and return to top" />
+						</div>
+					{/if}
+				</section>
+
+				{let count = 0}
+				{#each data.gigs.items as gigDay}
+					<section class="day flow-root" data-event-day>
+						<div class="sticky-header border-b-2 border-black pb-3">
+							<Heading level={2} variant="md" class="text-stretch font-normal uppercase">
+								<span class="text-ruby">
+									{gigDay.label.split(' ')[0]}
+								</span>
+								{gigDay.label.split(' ').slice(1).join(' ')}
+							</Heading>
+						</div>
+						<ul class="gigs pt-4">
+							{#each gigDay.items as event, eventIndex}
+								<li
+									data-keywords={event.keywords}
+									data-free={event.isFree || event.isPwyc}
+									data-pwyc={event.isPwyc}
+									data-fav={favourites.has(event.id)}
+									class:freegig={event.isFree || event.isPwyc}
+									class:pwyc={event.isPwyc}
+									class="eventcardhost flex gap-2">
+									<Event
+										name={event.promotedName}
+										gigId={event.id}
+										performers={event.performersListJson}
+										calendarLink={createCalendarLink(event)}
+										venue={event.venue}
+										website={event.ticketUrl}
+										comment={event.furtherInfo}
+										initials={event.furtherInfoContributorInitials}
+										time={event.time}
+										isFree={event.isFree}
+										isPwyc={event.isPwyc} />
+									<button
+										type="button"
+										class:selected={favourites.has(event.id)}
+										class="sharegig mb-auto w-5 cursor-pointer"
+										data-gigid={event.id}
+										data-gigStartDate={event.date}
+										onclick={handleFavClick}>
+										<img
+											width={24}
+											height={24}
+											class="size-6"
+											alt=""
+											src="/shareability-unselected.svg" />
+										<span class="sr-only">Add to your selections</span>
+									</button>
+								</li>
+								{const promptIndex = count++}
+
+								{#if !searchTerm && !favToggle && !freeToggle && (promptIndex + 1) % 10 === 0}
+									<li>
+										<Feedprompt index={Math.floor(promptIndex / 10)} />
+									</li>
+								{/if}
+							{/each}
+						</ul>
+					</section>
 				{/each}
+				{#if !searchTerm && favToggle && filterResults === 0}
+					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
+						You don't currently have any gigs selected. Select one or more checkboxes next to a gig
+						to build your own list.
+					</p>
+					<Feedprompt index={0} />
+				{/if}
+				{#if searchTerm && filterResults === 0}
+					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
+						Oops! We couldn't find any results for your search. Try using different keywords or
+						check your spelling.
+					</p>
+					<Feedprompt index={0} />
+				{/if}
+				{#if searchTerm && filterResults}
+					<p class="my-10 block border border-black bg-yellow-50 p-2">
+						You've reached the end of the search results for <strong>'{searchTerm}'.</strong>
+					</p>
+					<Feedprompt index={0} />
+				{/if}
 			</div>
-		</div>
+			{#if favourites.size > 0 && favToggle}
+				<SharePrompt
+					{filterResults}
+					selectedCount={favourites.size}
+					onShare={showShareSheet}
+					onClear={clearSelectedFavs} />
+			{/if}
+			{#if showingShareSheet && favToggle}
+				<ShareSheet selectedCount={favourites.size} />
+			{/if}
+		</section>
 
 		<!-- First section -->
-		<div class="contents md:flex md:flex-col">
-			<div class="mb-5 w-[350px] place-self-center md:mb-0"></div>
+		<section class="flex-1">
 			<!-- right col -->
-			<div class="mt-20 space-y-5">
+			<div class="space-y-5 lg:mt-0">
 				<Playlist showtitle="true" />
 				<Heading level={3} variant="md" class="notch-left">About this guide</Heading>
 				<div class="prose prose-sm">
@@ -168,8 +430,7 @@
 					</p>
 					<p>
 						Got a gig you think should be listed here? <a href="mailto:gigs@sydneymusic.net"
-							>Send our friendly team of Gig Researchers an email!</a
-						>
+							>Send our friendly team of Gig Researchers an email!</a>
 					</p>
 				</div>
 				<div class="space-y-3">
@@ -200,8 +461,7 @@
 					<p>
 						For more about how affiliate links work, or any other questions, feedback, and ideas
 						about how to keep SydneyMusic sustainable, send us a message via <a
-							href="mailto:contact@sydneymusic.net">e-mail</a
-						>
+							href="mailto:contact@sydneymusic.net">e-mail</a>
 						or
 						<a href="https://instagram.com/sydneymusicdotnet">@sydneymusicdotnet on Instagram</a>,
 						or <a href="https://discord.gg/hpe2EVZZ">join our Discord</a>.
@@ -212,39 +472,32 @@
 					<Button label="Other links" href="/links" />
 				</div>
 			</div>
-		</div>
-	</div>
-
-	<div id="shareprompt" class="hidden">
-		<button class="share plausible-event-name=Share+Prompt+Click"
-			>Share my selections<span></span></button
-		>
-		<button class="clear plausible-event-name=Share+Clear+All">Clear all</button>
-	</div>
-
-	<div id="sharesheet" class="space-y-3">
-		<div class="title text-lg font-bold">You've selected <span></span> to share!</div>
-		<div class="hint text-sm italic">Here's a preview of your list:</div>
-
-		<div
-			id="share-preview"
-			class="m-y-5 max-h-[200px] max-w-[360px] bg-white p-2 text-xs break-all text-black"
-			style="border : 1px dashed"
-		>
-			Preview text here
-		</div>
-
-		<div class="text-xs">
-			<div class="flex items-center gap-x-1">
-				<input type="checkbox" id="share-links" checked />
-				<label for="share-links">Include links</label>
-			</div>
-		</div>
-
-		<div class="buttonpanel flex">
-			<button id="shareability-copy" class="plausible-event-name=Share+Sheet+Copy">Copy</button>
-			<button id="shareability-share" class="plausible-event-name=Share+Sheet+Share">Share</button>
-			<button id="shareability-close" class="plausible-event-name=Share+Sheet+Close">Close</button>
-		</div>
+		</section>
 	</div>
 </main>
+
+<style>
+	form[role='search'] input {
+		margin-bottom: 0;
+	}
+	/* removes clear button from searchbar */
+	input[type='search']::-ms-clear {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	input[type='search']::-ms-reveal {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	/* clears the 'X' in searchbar from Chrome */
+	input[type='search']::-webkit-search-decoration,
+	input[type='search']::-webkit-search-cancel-button,
+	input[type='search']::-webkit-search-results-button,
+	input[type='search']::-webkit-search-results-decoration {
+		display: none;
+	}
+</style>

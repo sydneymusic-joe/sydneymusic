@@ -17,7 +17,7 @@
 	/** @type {Props} */
 	let {
 		label = 'Button',
-		href = '#',
+		href = '',
 		target = '',
 		prefix = '',
 		pointer = '»',
