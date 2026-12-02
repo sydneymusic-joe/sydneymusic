@@ -692,12 +692,12 @@ body.selectedonly .gigcolumn:not(:has(.sharegig.selected))::after {
 	overflow: visible;
 }
 
-form[role^="search"] label {
+form label {
 	font-weight: bold;
 }
 
-form[role^="search"] input,
-form[role^="search"] textarea {
+form input,
+form textarea {
 	border: solid 2px black;
 	box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5);
 	padding: 10px;

@@ -211,9 +211,8 @@
 		favToggle = false;
 		freeToggle = false;
 
-		updateSearchParams({ s: '', free: false, favs: false });
-
 		filterEvents();
+		updateSearchParams({ s: '', free: false, favs: false });
 	}
 </script>
 
@@ -258,7 +257,7 @@
 						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
 							Search:
 						</label>
-						<div class="relative flex w-full items-center">
+						<div class="relative flex w-full items-center pb-2">
 							<input
 								id="search-input"
 								onfocus={onFocusSearch}
@@ -308,13 +307,13 @@
 								label="Show all gigs" />
 						</div>
 						<div
-							aria-hidden="true"
 							class:hidden={favToggle}
 							class="fixed inset-x-0 bottom-0 z-40 flex flex-col items-center justify-center gap-1 bg-white px-4 py-2 shadow-lg md:flex-row md:gap-4">
 							<p class="">
 								Showing {filterResults} of {Intl.NumberFormat().format(data.gigs.totalCount)} gigs
 							</p>
 							<Button
+								aria-hidden="true"
 								variant="secondary"
 								size="sm"
 								onclick={jumpToTop}
@@ -374,15 +373,21 @@
 										<span class="sr-only">Add to your selections</span>
 									</button>
 								</li>
-								{#if !filterResults && index++}
+								{#if !filterResults}
 									<li>
-										<Feedprompt Index={index} />
+										<Feedprompt Index={index++} />
 									</li>
 								{/if}
 							{/each}
 						</ul>
 					</section>
 				{/each}
+				{#if !searchTerm && favToggle && filterResults === 0}
+					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
+						You don't currently have any gigs selected. Select one or more checkboxes next to a gig
+						to build your own list.
+					</p>
+				{/if}
 				{#if searchTerm && filterResults === 0}
 					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
 						Oops! We couldn't find any results for your search. Try using different keywords or
@@ -400,8 +405,7 @@
 					{filterResults}
 					selectedCount={favourites.size}
 					onShare={showShareSheet}
-					onClear={clearSelectedFavs}
-					onJump={() => {}} />
+					onClear={clearSelectedFavs} />
 			{/if}
 			{#if showingShareSheet && favToggle}
 				<ShareSheet selectedCount={favourites.size} />
@@ -470,6 +474,9 @@
 </main>
 
 <style>
+	form[role='search'] input {
+		margin-bottom: 0;
+	}
 	/* removes clear button from searchbar */
 	input[type='search']::-ms-clear {
 		display: none;
