@@ -27,26 +27,26 @@
 	let eventDays = [];
 	let debounce;
 	let gigListElement;
-	let scrollY = $state(0);
-	let windowHeight = $state(0);
-	let hasScrolled = $derived(scrollY >= Math.floor(windowHeight / 1.5));
 
 	function getSearchParam(key) {
 		return (page.url.searchParams.get(key) ?? '').trim();
 	}
 
 	onMount(() => {
-		buildDOMGigReferences();
+		eventDays = buildDOMGigReferences();
 
 		searchTerm = getSearchParam('s');
 		freeToggle = getSearchParam('free') === 'true' || getSearchParam('pwyc') === 'true';
 		favToggle = getSearchParam('favs') === 'true';
 
 		const selectedGigs = localStorage.getItem('selectedgigs');
-
 		if (selectedGigs) {
-			// TODO: filter out the stale gigs in the favourites list
-			selectedGigs.split(',').forEach((id) => favourites.add(id));
+			selectedGigs
+				.split(',')
+				.filter((id) => eventDays.some((day) => day.events.some((e) => e.id === id)))
+				.forEach((id) => favourites.add(id));
+
+			localStorage.setItem('selectedgigs', [...favourites.values()]);
 		}
 
 		if (searchTerm && gigListElement) {
@@ -62,8 +62,7 @@
 	// TODO tidy this up so we aren't building this reference from DOM queries
 	function buildDOMGigReferences() {
 		const groupNodes = document.querySelectorAll('[data-event-day]');
-
-		eventDays = Array.from(groupNodes, (groupNode) => {
+		return Array.from(groupNodes, (groupNode) => {
 			const eventNodes = groupNode.querySelectorAll('[data-keywords]');
 			return {
 				groupNode,
@@ -78,7 +77,6 @@
 		});
 	}
 
-	// if we have an empty string
 	function filterEvents() {
 		const term = searchTerm.toLowerCase();
 		filterResults = setEventVisibility((event) => {
@@ -108,14 +106,17 @@
 		return totalVisible;
 	}
 
-	function updateSearchParam(key, value) {
-		const url = new URL(window.location.href);
+	function updateSearchParams(updates) {
+		const url = new URL(page.url);
 
-		if (value) {
-			url.searchParams.set(key, value);
-		} else {
-			url.searchParams.delete(key);
+		for (const [key, value] of Object.entries(updates)) {
+			if (!value) {
+				url.searchParams.delete(key);
+			} else {
+				url.searchParams.set(key, value);
+			}
 		}
+
 		goto(url, { state: page.state, shallow: true, replace: true });
 	}
 
@@ -126,7 +127,7 @@
 		clearTimeout(debounce);
 		debounce = setTimeout(() => {
 			filterEvents();
-			updateSearchParam('s', searchTerm);
+			updateSearchParams({ s: searchTerm });
 		}, 250);
 	}
 
@@ -134,7 +135,7 @@
 		freeToggle = e.currentTarget.checked;
 
 		filterEvents();
-		updateSearchParam('free', freeToggle);
+		updateSearchParams({ free: freeToggle });
 	}
 
 	function handleToggleFavGigs(e) {
@@ -142,7 +143,7 @@
 		favToggle = e.target.checked;
 
 		filterEvents();
-		updateSearchParam('favs', favToggle);
+		updateSearchParams({ favs: favToggle });
 	}
 
 	function handleFavClick(e) {
@@ -158,23 +159,23 @@
 		localStorage.setItem('selectedgigs', [...favourites.values()]);
 	}
 
-	function clearSelectedFavs() {
-		favourites.clear();
-		favToggle = false;
-
-		filterEvents();
-		updateSearchParam('favs', favToggle);
-	}
-
 	function showShareSheet(e) {
 		document.body.classList.add('showsheet');
 		showingShareSheet = true;
 	}
 
+	function clearSelectedFavs() {
+		favourites.clear();
+		favToggle = false;
+
+		filterEvents();
+		updateSearchParams({ favs: false });
+	}
+
 	function clearSearch(e) {
 		searchTerm = '';
 		filterEvents();
-		updateSearchParam('s', searchTerm);
+		updateSearchParams({ s: '' });
 	}
 
 	function handleSubmit(e) {
@@ -191,10 +192,11 @@
 		}
 	}
 
-	function jumpToTop() {
-		clearAllFilters();
+	function jumpToTop(e) {
+		e.preventDefault();
+
+		clearAllFilters(e);
 		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
-		// window.scrollTo({ top: 0, block: 'start', behavior: 'smooth' });
 	}
 
 	function onFocusSearch(e) {
@@ -202,20 +204,18 @@
 		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
 	}
 
-	function clearAllFilters() {
+	function clearAllFilters(e) {
+		e.preventDefault();
+
 		searchTerm = '';
 		favToggle = false;
 		freeToggle = false;
 
-		filterEvents();
+		updateSearchParams({ s: '', free: false, favs: false });
 
-		updateSearchParam('s', searchTerm);
-		updateSearchParam('favs', freeToggle);
-		updateSearchParam('free', freeToggle);
+		filterEvents();
 	}
 </script>
-
-<svelte:window bind:scrollY bind:innerHeight={windowHeight} />
 
 <SeoSocial title="Gig Guide" />
 
@@ -253,7 +253,7 @@
 		<section class="contents min-w-2/3 space-y-5 md:flex md:flex-col">
 			<!-- gig guide -->
 			<div bind:this={gigListElement} class="md:pr-10">
-				<section class="mb-4 flex flex-col gap-4">
+				<section class="relative mb-8 flex flex-col gap-4">
 					<form role="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
 						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
 							Search:
@@ -271,10 +271,8 @@
 							<button
 								type="button"
 								onclick={clearSearch}
-								class={twJoin(
-									'absolute right-2 size-8 cursor-pointer text-ruby',
-									!searchTerm && 'hidden'
-								)}>
+								class:hidden={!searchTerm}
+								class="absolute right-2 size-8 cursor-pointer text-ruby">
 								<span aria-hidden="true">✖</span>
 								<span class="sr-only">clear search</span>
 							</button>
@@ -295,39 +293,44 @@
 							<FavouritesToggle value={favToggle} onchange={handleToggleFavGigs} />
 						</div>
 					</div>
+					{#if freeToggle || favToggle || searchTerm}
+						<div class="flex flex-col gap-2 md:flex-row md:justify-between">
+							<p>
+								Showing {filterResults} of {Intl.NumberFormat().format(data.gigs.totalCount)} gigs
+							</p>
+							<Button
+								variant="secondary"
+								size="sm"
+								onclick={clearAllFilters}
+								label="Show all gigs" />
+						</div>
+						<div
+							aria-hidden="true"
+							class:hidden={favToggle}
+							class="fixed inset-x-0 bottom-0 z-40 flex flex-col items-center justify-center gap-1 bg-white px-4 py-2 shadow-lg md:flex-row md:gap-4">
+							<p class="">
+								Showing {filterResults} of {Intl.NumberFormat().format(data.gigs.totalCount)} gigs
+							</p>
+							<Button
+								variant="secondary"
+								size="sm"
+								onclick={jumpToTop}
+								label="Show all gigs and return to top" />
+						</div>
+					{/if}
 				</section>
-
-				{#if freeToggle || favToggle || searchTerm}
-					<div
-						class={twJoin(
-							'block bg-white py-2 text-sm italic',
-							hasScrolled && !favToggle
-								? 'fixed bottom-0 left-1/2 z-20 -translate-x-1/2 rounded-t-md px-3 text-center shadow-md'
-								: 'text-right'
-						)}>
-						<p>
-							Showing <strong>{filterResults}</strong> of
-							<strong>{Intl.NumberFormat().format(data.gigs.totalCount)}</strong> gigs
-						</p>
-						<button
-							class="cursor-pointer font-semibold text-ruby hover:underline"
-							onclick={jumpToTop}
-							class:hidden={!hasScrolled || favToggle}>Show all gigs and return to top</button>
-					</div>
-				{/if}
 
 				{let index = 0}
 				{#each data.gigs.items as gigDay}
 					<section class="day flow-root" data-event-day>
-						<Heading
-							level={2}
-							variant="md"
-							class="sticky-header stretch mt-8 mb-8 border-b border-black font-normal uppercase">
-							<span class="text-ruby">
-								{gigDay.label.split(' ')[0]}
-							</span>
-							{gigDay.label.split(' ').slice(1).join(' ')}
-						</Heading>
+						<div class="sticky-header border-b-2 border-black pb-3">
+							<Heading level={2} variant="md" class="stretch font-normal uppercase">
+								<span class="text-ruby">
+									{gigDay.label.split(' ')[0]}
+								</span>
+								{gigDay.label.split(' ').slice(1).join(' ')}
+							</Heading>
+						</div>
 						<ul class="gigs">
 							{#each gigDay.items as event}
 								<li
@@ -335,11 +338,9 @@
 									data-free={event.isFree || event.isPwyc}
 									data-pwyc={event.isPwyc}
 									data-fav={favourites.has(event.id)}
-									class={twJoin(
-										'eventcardhost flex gap-2',
-										(event.isFree || event.isPwyc) && 'freegig',
-										event.isPwyc && 'pwycgig'
-									)}>
+									class:freegig={event.isFree || event.isPwyc}
+									class:pwyc={event.isPwyc}
+									class="eventcardhost flex gap-2 pt-4">
 									<Event
 										name={event.promotedName}
 										gigId={event.id}

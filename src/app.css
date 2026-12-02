@@ -139,7 +139,7 @@
 	}
 
 	.filterbox {
-		@apply mb-[-15px] flex flex-wrap gap-x-2;
+		@apply flex flex-wrap gap-x-2;
 	}
 
 	.filterbox label {
@@ -190,6 +190,7 @@
 
 .stretch {
 	transform: scaleY(1.9);
+  transform-origin: top left;
 }
 
 /* body.freegigs .guide-month:not(:has(.freegig)), */
@@ -353,7 +354,7 @@ body.selectedonly .day:not(:has(.selected)) ~ .storeplug {
 
 /*header { @apply sticky top-0 py-3; background-color : rgba(255,255,255,0.8); z-index : 100; }*/
 .sticky-header {
-	@apply sticky top-2 z-10 bg-white;
+	@apply sticky top-0 z-10 bg-white;
 	&::before {
 		content: '';
 		background: white;
@@ -691,12 +692,12 @@ body.selectedonly .gigcolumn:not(:has(.sharegig.selected))::after {
 	overflow: visible;
 }
 
-form[name=contact] label {
+form[role^="search"] label {
 	font-weight: bold;
 }
 
-form[name=contact] input,
-form[name=contact] textarea {
+form[role^="search"] input,
+form[role^="search"] textarea {
 	border: solid 2px black;
 	box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5);
 	padding: 10px;
