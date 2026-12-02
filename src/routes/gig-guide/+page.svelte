@@ -373,9 +373,10 @@
 										<span class="sr-only">Add to your selections</span>
 									</button>
 								</li>
-								{#if !filterResults}
-									<li>
-										<Feedprompt Index={index++} />
+								{const promptIndex = ++index}
+								{#if !searchTerm && !favToggle && !freeToggle}
+									<li class:hidden={promptIndex % 9 !== 0}>
+										<Feedprompt Index={promptIndex} />
 									</li>
 								{/if}
 							{/each}

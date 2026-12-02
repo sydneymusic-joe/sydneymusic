@@ -133,32 +133,29 @@
 		}
 	];
 
-	const promptIndex = $derived(Index % prompts.length);
+	let promptIndex = $derived(Index % prompts.length);
 </script>
 
-<!-- Every 10 -->
-{#if (Index + 1) % 10 === 0}
-	{#if prompts[promptIndex].type === 'component'}
-		{@html prompts[promptIndex].content}
-	{:else if prompts[promptIndex].type === 'email'}
-		<div class="mt-5 mb-10">
-			<EmailSignup />
-		</div>
-	{:else if prompts[promptIndex].type === 'donorbox'}
-		<div class="mt-5 mb-10">
-			<DonationForm align="center" class="mt-20" />
-		</div>
-	{:else if prompts[promptIndex].type === 'donorprompt'}
-		<div>
-			<DonationPrompt />
-		</div>
-	{:else if prompts[promptIndex].type === 'text'}
-		<div class="guide-divider">
-			<div></div>
-			<span>
-				{@html prompts[promptIndex].content}
-			</span>
-			<div></div>
-		</div>
-	{/if}
+{#if prompts[promptIndex].type === 'component'}
+	{@html prompts[promptIndex].content}
+{:else if prompts[promptIndex].type === 'email'}
+	<div class="mt-5 mb-10">
+		<EmailSignup />
+	</div>
+{:else if prompts[promptIndex].type === 'donorbox'}
+	<div class="mt-5 mb-10">
+		<DonationForm align="center" class="mt-20" />
+	</div>
+{:else if prompts[promptIndex].type === 'donorprompt'}
+	<div>
+		<DonationPrompt />
+	</div>
+{:else if prompts[promptIndex].type === 'text'}
+	<div class="guide-divider">
+		<div></div>
+		<span>
+			{@html prompts[promptIndex].content}
+		</span>
+		<div></div>
+	</div>
 {/if}
