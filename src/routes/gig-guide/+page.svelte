@@ -247,10 +247,11 @@
 		</div>
 	</header>
 
-	<div class="mx-auto flex max-w-5xl flex-col overflow-x-clip px-5 pt-5 md:flex-row md:pt-10">
-		<section class="contents min-w-2/3 space-y-5 md:flex md:flex-col">
+	<div
+		class="mx-auto flex max-w-5xl flex-col gap-10 overflow-x-clip px-5 pt-5 md:flex-row md:px-5 md:pt-10">
+		<section class="flex-2">
 			<!-- gig guide -->
-			<div bind:this={gigListElement} class="md:pr-10">
+			<div bind:this={gigListElement}>
 				<section class="relative mb-8 flex flex-col gap-4">
 					<form role="search" class="flex flex-col gap-2" onsubmit={handleSubmit}>
 						<label for="search-input" class=" text-sm font-semibold text-ruby uppercase">
@@ -264,7 +265,7 @@
 								value={searchTerm}
 								oninput={handleSearch}
 								onblur={handleBlur}
-								placeholder="Search gigs, venues and band names..."
+								placeholder="Search for band names, venues and suburbs..."
 								class="w-full rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500" />
 							<button
 								type="button"
@@ -373,7 +374,9 @@
 								{const promptIndex = count++}
 
 								{#if !searchTerm && !favToggle && !freeToggle && (promptIndex + 1) % 10 === 0}
-									<Feedprompt index={Math.floor(promptIndex / 10)} />
+									<li>
+										<Feedprompt index={Math.floor(promptIndex / 10)} />
+									</li>
 								{/if}
 							{/each}
 						</ul>
@@ -384,17 +387,20 @@
 						You don't currently have any gigs selected. Select one or more checkboxes next to a gig
 						to build your own list.
 					</p>
+					<Feedprompt index={0} />
 				{/if}
 				{#if searchTerm && filterResults === 0}
 					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
 						Oops! We couldn't find any results for your search. Try using different keywords or
 						check your spelling.
 					</p>
+					<Feedprompt index={0} />
 				{/if}
 				{#if searchTerm && filterResults}
-					<p class="my-20 p-2 text-center">
+					<p class="my-10 block border border-black bg-yellow-50 p-2">
 						You've reached the end of the search results for <strong>'{searchTerm}'.</strong>
 					</p>
+					<Feedprompt index={0} />
 				{/if}
 			</div>
 			{#if favourites.size > 0 && favToggle}
@@ -410,9 +416,9 @@
 		</section>
 
 		<!-- First section -->
-		<section class="contents min-w-1/3 md:flex md:flex-col">
+		<section class="flex-1">
 			<!-- right col -->
-			<div class="space-y-5">
+			<div class="space-y-5 lg:mt-0">
 				<Playlist showtitle="true" />
 				<Heading level={3} variant="md" class="notch-left">About this guide</Heading>
 				<div class="prose prose-sm">

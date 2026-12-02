@@ -131,28 +131,26 @@
 	let currentPrompt = $derived(prompts[index % prompts.length]);
 </script>
 
-<li>
-	{#if currentPrompt.type === 'component'}
-		{@html currentPrompt.content}
-	{:else if currentPrompt.type === 'email'}
-		<div class="mt-5 mb-10">
-			<EmailSignup />
-		</div>
-	{:else if currentPrompt.type === 'donorbox'}
-		<div class="mt-5 mb-10">
-			<DonationForm align="center" class="mt-20" />
-		</div>
-	{:else if currentPrompt.type === 'donorprompt'}
-		<div>
-			<DonationPrompt />
-		</div>
-	{:else if currentPrompt.type === 'text'}
-		<div class="guide-divider">
-			<div></div>
-			<span>
-				{@html currentPrompt.content}
-			</span>
-			<div></div>
-		</div>
-	{/if}
-</li>
+{#if currentPrompt.type === 'component'}
+	{@html currentPrompt.content}
+{:else if currentPrompt.type === 'email'}
+	<div class="mt-5 mb-10">
+		<EmailSignup />
+	</div>
+{:else if currentPrompt.type === 'donorbox'}
+	<div class="mt-5 mb-10">
+		<DonationForm align="center" class="mt-20" />
+	</div>
+{:else if currentPrompt.type === 'donorprompt'}
+	<div>
+		<DonationPrompt />
+	</div>
+{:else if currentPrompt.type === 'text'}
+	<div class="guide-divider">
+		<div></div>
+		<span>
+			{@html currentPrompt.content}
+		</span>
+		<div></div>
+	</div>
+{/if}
