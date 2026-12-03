@@ -3,7 +3,6 @@
 	import Read from '#lib/components/read.svelte';
 	import Button from '#lib/components/button.svelte';
 	import SeoSocial from '#lib/components/seo-social.svelte';
-	import { createCalendarLink } from '#lib/globals.mjs';
 	import Heading from '#lib/components/heading.svelte';
 	import Paragraph from '#lib/components/paragraph.svelte';
 	import { mds } from '../lib/donorstats.js';
@@ -23,8 +22,7 @@
 					<img src="/canman-homehero@1x.png" class="m-0 block lg:hidden" alt="" />
 				</div>
 				<div
-					class="flex w-full flex-col items-start justify-end gap-4 bg-white py-8 lg:mt-32 lg:w-1/2"
-				>
+					class="flex w-full flex-col items-start justify-end gap-4 bg-white py-8 lg:mt-32 lg:w-1/2">
 					<h1 class="text-4xl">
 						<span class="text-ruby italic">{data.gigs.thisWeek} shows</span> waiting to be discovered
 						in Sydney this week.
@@ -39,8 +37,7 @@
 				<div class="mx-3 flex flex-row justify-center gap-x-3">
 					<div><img src="/banksia.svg" class="h-12" alt="Pixelated Banksia icon" /></div>
 					<Heading class="text-center font-normal text-ruby uppercase"
-						><div class="stretch leading-[1.9] md:leading-[1.3]">Support us</div></Heading
-					>
+						><div class="stretch leading-[1.9] md:leading-[1.3]">Support us</div></Heading>
 					<div><img src="/padlock.svg" class="h-12" alt="Pixelated unlocked padlock icon" /></div>
 				</div>
 				<div></div>
@@ -49,8 +46,7 @@
 			<div class="space-y-2 text-center">
 				<p>
 					<strong class="font-semibold"
-						>The gig guide critically needs your support to make it through FY27.</strong
-					>
+						>The gig guide critically needs your support to make it through FY27.</strong>
 				</p>
 				<p>
 					We have raised <strong class="text-ruby">{mds.totalFundedPercent}%</strong> of our monthly recurring
@@ -62,8 +58,7 @@
 					variant="primary"
 					label="Make a donation"
 					href="https://square.link/u/eS7bgm8M"
-					target="_blank"
-				></Button>
+					target="_blank"></Button>
 				<Button variant="secondary" label="Learn more" href="/support"></Button>
 			</div>
 			<p class="text-sm italic">Donations of $2 and over are tax deductible</p>
@@ -91,20 +86,18 @@
 													name={event.promotedName}
 													gigId={event.id}
 													performers={event.performersListJson}
-													calendarLink={createCalendarLink(event)}
+													calendarLink={event.calendarLink}
 													venue={event.venue}
 													website={event.ticketUrl}
 													time={event.time}
-													initials={event.furtherInfoContributorInitials}
-												/>
+													initials={event.furtherInfoContributorInitials} />
 											</div>
 										{/if}
 									{/each}
 									{#if items.length > 3}
 										<a
 											class="my-0 block pl-3 text-sm text-gray-700 italic hover:underline"
-											href="/gig-guide"
-										>
+											href="/gig-guide">
 											+ {items.length - 3} more
 										</a>
 									{/if}
@@ -132,16 +125,13 @@
 	</div>
 
 	<div
-		class="grid grid-rows-2 gap-4 border-b-2 bg-gray-200 p-5 text-sm md:grid-flow-col md:grid-cols-2 md:grid-rows-none"
-	>
+		class="grid grid-rows-2 gap-4 border-b-2 bg-gray-200 p-5 text-sm md:grid-flow-col md:grid-cols-2 md:grid-rows-none">
 		<div>
 			<Heading level={2} variant="md" class="stretch mt-3 mb-2 font-normal uppercase"
-				>New merch shipping now!</Heading
-			>
+				>New merch shipping now!</Heading>
 			<Paragraph class="mt-5 mb-0"
 				>If you like what we do, you can support the site by making a donation or buying some merch
-				through our new online store.</Paragraph
-			>
+				through our new online store.</Paragraph>
 			<Button class="mt-3" label="Visit store" href="https://store.sydneymusic.net" />
 		</div>
 		<div class="bg-[url(/merch-tees.jpg)] bg-cover bg-center"></div>
