@@ -1,7 +1,7 @@
 export const csr = true;
 
 import APId from '#lib/datocms/index.js';
-import { formatDate, groupBy } from '#lib/globals.mjs';
+import { formatDate, groupBy, createCalendarLink } from '#lib/globals.mjs';
 import { mds } from '../../lib/donorstats.js';
 
 function formatLastUpdated(date) {
@@ -99,13 +99,17 @@ const getGigs = async () => {
 			.join(' ')
 			.trim();
 
-		return {
+		const gig = {
 			date,
 			time,
 			keywords,
 			localeDateString,
 			...event
 		};
+
+		gig.calendarLink = createCalendarLink(gig);
+
+		return gig;
 	});
 
 	return { totalCount: gigs.length, items: groupBy(gigs, (g) => g.localeDateString) };

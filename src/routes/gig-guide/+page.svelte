@@ -9,7 +9,6 @@
 	import Heading from '#lib/components/heading.svelte';
 	import Playlist from '#lib/components/playlist.svelte';
 	import SeoSocial from '#lib/components/seo-social.svelte';
-	import { createCalendarLink } from '#lib/globals.mjs';
 	import DonationForm from '#lib/components/donation-form.svelte';
 	import FavouritesToggle from '#lib/components/gig-guide/FavouritesToggle.svelte';
 	import SharePrompt from '#lib/components/gig-guide/SharePrompt.svelte';
@@ -198,11 +197,6 @@
 		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
 	}
 
-	function onFocusSearch(e) {
-		e.target.setSelectionRange(0, e.target.value.length);
-		gigListElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
-	}
-
 	function clearAllFilters(e) {
 		e.preventDefault();
 
@@ -260,7 +254,6 @@
 						<div class="relative flex w-full items-center pb-2">
 							<input
 								id="search-input"
-								onfocus={onFocusSearch}
 								type="search"
 								value={searchTerm}
 								oninput={handleSearch}
@@ -347,7 +340,7 @@
 										name={event.promotedName}
 										gigId={event.id}
 										performers={event.performersListJson}
-										calendarLink={createCalendarLink(event)}
+										calendarLink={event.calendarLink}
 										venue={event.venue}
 										website={event.ticketUrl}
 										comment={event.furtherInfo}
