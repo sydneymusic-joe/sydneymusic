@@ -7,10 +7,8 @@
 	import SponsorAppeal from '#lib/components/sponsor-appeal.svelte';
 	import Sponsor from '#lib/components/sponsor.svelte';
 	import TimelineItem from '#lib/components/timeline-item.svelte';
-	import { mds } from '#lib/donorstats.js';
 
-	export let data;
-	const donorStats = mds;
+	const { data } = $props();
 </script>
 
 <SeoSocial title="Wall of Legends" />
@@ -22,17 +20,14 @@
 			<img
 				src="/canman-flagman-clifftheglyph.png"
 				class="max-w-40 object-contain md:max-w-80"
-				alt="Can Man with a flag with Cliff the Glyph on it"
-			/>
+				alt="Can Man with a flag with Cliff the Glyph on it" />
 			<div class="space-y-3 p-5 md:max-w-[50%]">
 				<Heading level={1} variant="xl" class="mb-2 normal-case"
-					>We exist to <span class="text-ruby">connect Sydney with its scene</span></Heading
-				>
+					>We exist to <span class="text-ruby">connect Sydney with its scene</span></Heading>
 				<p>
 					<strong
 						>Our mission is to get more of Sydney out supporting local live music and the artists
-						that make it.</strong
-					>
+						that make it.</strong>
 				</p>
 				<p>
 					We know that the best way to make live music more sustainable is to get more people out
@@ -49,8 +44,7 @@
 						size="lg"
 						variant="primary"
 						label="Become a Sponsor"
-						href="/support/commercial/"
-					/>
+						href="/support/commercial/" />
 					<Button size="lg" variant="outline" label="Make a Donation" href="/support" />
 					<!-- <Button variant="outline" label="License our API" href="/api-license" /> -->
 				</div>
@@ -60,8 +54,7 @@
 
 		<div class="mx-auto mt-8 max-w-xl">
 			<Heading class="text-center"
-				>The <a href="/gig-guide" class="text-ruby underline">gig guide</a> is made possible by ...</Heading
-			>
+				>The <a href="/gig-guide" class="text-ruby underline">gig guide</a> is made possible by ...</Heading>
 
 			<div class="relative space-y-8 pl-8">
 				<div class="absolute top-2 bottom-0 left-0 w-px bg-gray-400"></div>
@@ -70,13 +63,11 @@
 					<div class="space-y-2 rounded-lg border border-gray-400 bg-gray-50 p-8 text-center">
 						<Paragraph variant="sm">
 							SydneyMusic is supported by <strong class="font-medium">
-								{donorStats.recurringDonorCount} readers</strong
-							>
+								{data.donorStats.recurringDonorCount} readers</strong>
 							that fund
 							<strong class="font-medium"
-								>{Math.round((donorStats.recurringBudgetPercent + Number.EPSILON) * 100) / 100}% of
-								our monthly minimum viable budget</strong
-							>
+								>{Math.round((data.donorStats.recurringBudgetPercent + Number.EPSILON) * 100) /
+									100}% of our monthly minimum viable budget</strong>
 							.
 						</Paragraph>
 						<Button
@@ -84,8 +75,7 @@
 							variant="outline"
 							size="md"
 							class="inline-block"
-							label="Become a Supporter"
-						/>
+							label="Become a Supporter" />
 					</div>
 				</TimelineItem>
 
@@ -93,25 +83,22 @@
 					<Sponsor
 						logo="/logos/neilson.png"
 						href="https://www.neilson.org.au/"
-						name="Neilson Foundation"
-					>
+						name="Neilson Foundation">
 						Thank you to the <a
 							href="https://www.neilson.org.au/"
 							class="underline"
 							target="_blank"
-							rel="noopener noreferrer">Neilson Foundation</a
-						>
+							rel="noopener noreferrer">Neilson Foundation</a>
 						for generously donating
-						<strong class="font-medium">22.2% of this financial year's minimum viable budget</strong
-						>
+						<strong class="font-medium"
+							>22.2% of this financial year's minimum viable budget</strong>
 					</Sponsor>
 					<Sponsor logo="/logos/rode.svg" logoSize="lg" name="RØDE" href="https://rode.com">
 						Thank you to <a
 							href="https://rode.com"
 							class="underline"
 							target="_blank"
-							rel="noopener noreferrer">RØDE</a
-						>
+							rel="noopener noreferrer">RØDE</a>
 						for providing anchor funding for
 						<strong class="font-medium">20% of our minimum viable budget</strong>
 					</Sponsor>
@@ -125,11 +112,9 @@
 					<Sponsor
 						logo="/logos/heaps-normal.png"
 						href="https://www.heapsnormal.com/"
-						name="Heaps Normal"
-					>
+						name="Heaps Normal">
 						Thank you to <a href="https://www.heapsnormal.com/" target="_blank" class="underline"
-							>Heaps Normal</a
-						> for a significant one-time donation that has enabled us to restart operations.
+							>Heaps Normal</a> for a significant one-time donation that has enabled us to restart operations.
 					</Sponsor>
 				</TimelineItem>
 
@@ -137,13 +122,11 @@
 					<Sponsor
 						logo="/logos/crosstalk.svg"
 						href="https://www.crosstalkrecords.com/"
-						name="Crosstalk Records"
-					>
+						name="Crosstalk Records">
 						Thank you to <a
 							href="https://www.crosstalkrecords.com/"
 							target="_blank"
-							class="underline">Crosstalk Records</a
-						> for being our first Small Business Supporters.
+							class="underline">Crosstalk Records</a> for being our first Small Business Supporters.
 					</Sponsor>
 					<SponsorAppeal />
 				</TimelineItem>
@@ -160,8 +143,7 @@
 							variant="outline"
 							size="md"
 							class="inline-block"
-							label="Get In Touch"
-						/>
+							label="Get In Touch" />
 					</div>
 				</TimelineItem>
 			</div>
@@ -182,8 +164,7 @@
 						<Sponsor
 							logo="/logos/neilson.png"
 							href="https://www.neilson.org.au/"
-							name="Neilson Foundation"
-						></Sponsor>
+							name="Neilson Foundation"></Sponsor>
 					</TimelineItem>
 
 					<TimelineItem title="Fundraisers thanks to" color="#777">
@@ -192,37 +173,31 @@
 								logo="/logos/doc-sprocket.svg"
 								logoSize="lg"
 								href="https://www.docsprocket.com.au/"
-								name="Doc Sprocket Cycle Workshop"
-							></Sponsor>
+								name="Doc Sprocket Cycle Workshop"></Sponsor>
 							<Sponsor
 								logo="/logos/crosstalk.svg"
 								logoSize="lg"
 								href="https://www.crosstalkrecords.com"
-								name="Crosstalk Records, Leichhardt"
-							></Sponsor>
+								name="Crosstalk Records, Leichhardt"></Sponsor>
 							<Sponsor
 								logo="/logos/pbc.png"
 								logoSize="lg"
 								href="https://thepbc.org.au/"
-								name="Petersham Bowling Club"
-							></Sponsor>
+								name="Petersham Bowling Club"></Sponsor>
 							<Sponsor
 								logo="/logos/mbc.png"
 								logoSize="lg"
 								href="https://themusicandboozeco.com.au/"
-								name="Music & Booze Co"
-							></Sponsor>
+								name="Music & Booze Co"></Sponsor>
 							<Paragraph>Adam Lewis & Dom Alessio</Paragraph>
 							<Paragraph
 								><a
 									href="https://www.instagram.com/monkeydotband/?hl=en"
-									class="text-ruby underline">Monkey Dot</a
-								>
+									class="text-ruby underline">Monkey Dot</a>
 								&
 								<a href="https://www.instagram.com/inmortal.swag/?hl=en" class="text-ruby underline"
 									>Inmortality</a
-								></Paragraph
-							>
+								></Paragraph>
 						</div>
 					</TimelineItem>
 				</div>

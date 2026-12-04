@@ -1,6 +1,3 @@
-//  Not sure if ical will end up bundled on the FE, but I really don't want to write my own func for this
-//  ToDo: Investigate impact on bundle size if any and find a tiny lib?
-import ical from 'ical-generator';
 export const previewMode =
 	(import.meta.env ? import.meta.env : process.env).VITE_DATOCMS_SHOWDRAFTS == 'true';
 
@@ -81,25 +78,6 @@ export const groupBy = (items, cb) => {
 		}, {});
 
 	return Object.entries(group).map(([key, value]) => ({ label: key, items: value }));
-};
-
-export const createCalendarLink = (event, venue) => {
-	const v = venue ? venue : event.venue;
-	const start = new Date(event.date);
-	const end = new Date(start);
-	end.setTime(start.getTime() + 60 * 60 * 1000 * 2.5); // Default to 2.5 hours
-
-	const cal = ical();
-	cal.createEvent({
-		start,
-		end,
-		summary:
-			event.promotedName +
-			(event.performersListJson ? ' w/ ' + event.performersListJson.join(', ') : ''),
-		url: event.ticketUrl,
-		location: v.venueName + (v.address ? ', ' + v.address : '') + (v.suburb ? ', ' + v.suburb : '')
-	});
-	return `data:text/calendar;charset=utf8,${encodeURIComponent(cal.toString())}`;
 };
 
 export const isToday = (date) => {

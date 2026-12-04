@@ -4,7 +4,6 @@
 	import Logo from './logo.svelte';
 	import IconInstagram from './icon-instagram.svelte';
 	import Button from './button.svelte';
-	import { mds } from '../donorstats.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -18,16 +17,14 @@
 
 <header>
 	<div
-		class="flex flex-row items-center justify-center gap-x-5 bg-black py-3 text-center text-white"
-	>
+		class="flex flex-row items-center justify-center gap-x-5 bg-black py-3 text-center text-white">
 		<div><img src="/banksia.svg" class="h-14" alt="" /></div>
 		<div>
 			<span class="text-lg font-semibold text-ruby">FY27 Fundraising Appeal </span>
 			<div class="text-sm">
-				We’ve raised <strong class="font-semibold">{mds.totalFundedPercent}%</strong> of our goal.<br
-				/>Help us cover our costs!<br /><a href="/support" class="font-semibold underline"
-					>Donate today</a
-				> • Tax deductible
+				We’ve raised <strong class="font-semibold">{donorStats.totalFundedPercent}%</strong> of our
+				goal.<br />Help us cover our costs!<br /><a href="/support" class="font-semibold underline"
+					>Donate today</a> • Tax deductible
 			</div>
 		</div>
 		<div><img src="/padlock.svg" class="h-14" alt="" /></div>
@@ -48,16 +45,14 @@
 					<a
 						href={item.href}
 						class="navbar-link plausible-event-name=Top+Nav"
-						class:current={page.url.pathname === item.href}>{item.title}</a
-					>
+						class:current={page.url.pathname === item.href}>{item.title}</a>
 				{/each}
 
 				<a
 					href="https://www.instagram.com/sydneymusicdotnet"
 					target="_blank"
 					title="Follow us on Instagram"
-					class="navbar-link-icon mr-4"
-				>
+					class="navbar-link-icon mr-4">
 					<IconInstagram />
 				</a>
 

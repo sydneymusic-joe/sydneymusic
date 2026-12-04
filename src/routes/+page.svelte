@@ -5,7 +5,6 @@
 	import SeoSocial from '#lib/components/seo-social.svelte';
 	import Heading from '#lib/components/heading.svelte';
 	import Paragraph from '#lib/components/paragraph.svelte';
-	import { mds } from '../lib/donorstats.js';
 	import DonationForm from '#lib/components/donation-form.svelte';
 
 	let { data } = $props();
@@ -49,8 +48,8 @@
 						>The gig guide critically needs your support to make it through FY27.</strong>
 				</p>
 				<p>
-					We have raised <strong class="text-ruby">{mds.totalFundedPercent}%</strong> of our monthly recurring
-					budget. Can you help us get the rest of the way?
+					We have raised <strong class="text-ruby">{data.donorStats.totalFundedPercent}%</strong> of our
+					monthly recurring budget. Can you help us get the rest of the way?
 				</p>
 			</div>
 			<div class="flex flex-col gap-2 pt-5 xs:flex-row">

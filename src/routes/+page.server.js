@@ -1,5 +1,6 @@
-import APId from '#lib/datocms/index.js';
-import { groupBy, formatDayOfWeek, formatDateLong, createCalendarLink } from '#lib/globals.mjs';
+import APId from '#lib/server/datocms/index.js';
+import { groupBy, formatDayOfWeek, formatDateLong } from '#lib/globals.mjs';
+import { createCalendarLink } from '#lib/server/global.mjs';
 
 const getGigs = async () => {
 	// ToDo: We're doing this in the or server's local timezone.

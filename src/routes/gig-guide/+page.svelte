@@ -368,7 +368,7 @@
 
 								{#if !searchTerm && !favToggle && !freeToggle && (promptIndex + 1) % 10 === 0}
 									<li>
-										<Feedprompt index={Math.floor(promptIndex / 10)} />
+										<Feedprompt index={Math.floor(promptIndex / 10)} donorStats={data.donorStats} />
 									</li>
 								{/if}
 							{/each}
@@ -380,20 +380,20 @@
 						You don't currently have any gigs selected. Select one or more checkboxes next to a gig
 						to build your own list.
 					</p>
-					<Feedprompt index={0} />
+					<Feedprompt index={0} donorStats={data.donorStats} />
 				{/if}
 				{#if searchTerm && filterResults === 0}
 					<p class="mt-4 mb-10 block border border-black bg-yellow-50 p-2">
 						Oops! We couldn't find any results for your search. Try using different keywords or
 						check your spelling.
 					</p>
-					<Feedprompt index={0} />
+					<Feedprompt index={0} donorStats={data.donorStats} />
 				{/if}
 				{#if searchTerm && filterResults}
 					<p class="my-10 block border border-black bg-yellow-50 p-2">
 						You've reached the end of the search results for <strong>'{searchTerm}'.</strong>
 					</p>
-					<Feedprompt index={0} />
+					<Feedprompt index={0} donorStats={data.donorStats} />
 				{/if}
 			</div>
 			{#if favourites.size > 0 && favToggle}

@@ -1,4 +1,4 @@
-import APId from '#lib/datocms/index.js';
+import APId from '#lib/server/datocms/index.js';
 import { groupBy } from '#lib/globals.mjs';
 
 const getLinks = async () => {

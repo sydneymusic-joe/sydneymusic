@@ -1,7 +1,7 @@
 <script>
 	import Button from '#lib/components/button.svelte';
 	import Heading from '#lib/components/heading.svelte';
-	import { mds } from '../../lib/donorstats.js';
+	const { donorStats } = $props();
 </script>
 
 <div class="my-10 flex flex-col items-center md:mr-10">
@@ -12,7 +12,7 @@
 			<img src="/fundraise-heart.svg" class="h-8" alt="" />
 			<p>
 				<strong class="font-semibold">We are fundraising for FY27</strong><br /><strong
-					class="font-semibold">{mds.totalFundedPercent}%</strong> of FY27 target raised
+					class="font-semibold">{donorStats.totalFundedPercent}%</strong> of FY27 target raised
 			</p>
 		</div>
 		<div class="flex flex-row gap-3 pt-3">

@@ -3,7 +3,7 @@
 	import DonationPrompt from './donation-prompt.svelte';
 	import EmailSignup from './email-signup.svelte';
 
-	const { index } = $props();
+	const { index, donorStats } = $props();
 
 	let prompts = [
 		{
@@ -117,11 +117,11 @@
 	</div>
 {:else if currentPrompt.type === 'donorbox'}
 	<div class="mt-5 mb-10">
-		<DonationForm align="center" class="mt-20" />
+		<DonationForm align="center" class="mt-20" {donorStats} />
 	</div>
 {:else if currentPrompt.type === 'donorprompt'}
 	<div>
-		<DonationPrompt />
+		<DonationPrompt {donorStats} />
 	</div>
 {:else if currentPrompt.type === 'text'}
 	<div class="guide-divider">

@@ -1,5 +1,6 @@
-import API from '#lib/datocms/index.js';
+import API from '#lib/server/datocms/index.js';
 import { previewMode, formatDate, groupBy, formatDay } from '#lib/globals.mjs';
+import { createCalendarLink } from '#lib/server/global.mjs';
 
 export async function load({ params }) {
 	let data = await API(`query {
@@ -73,7 +74,7 @@ export async function load({ params }) {
 		combinedGigs = combinedGigs.map((i) => {
 			let { gigStartDate, ...rest } = i;
 			let d = new Date(gigStartDate);
-			return {
+			let gig = {
 				date: d,
 				time:
 					(d.getHours() % 12) +
@@ -82,6 +83,10 @@ export async function load({ params }) {
 					(d.getHours() >= 12 ? 'pm' : 'am'),
 				...rest
 			};
+
+			gig.calendarLink = createCalendarLink(gig, venueInfo);
+
+			return gig;
 		});
 	}
 
