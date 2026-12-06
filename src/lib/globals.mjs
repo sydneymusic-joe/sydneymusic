@@ -1,5 +1,6 @@
-export const previewMode =
-	(import.meta.env ? import.meta.env : process.env).VITE_DATOCMS_SHOWDRAFTS == 'true';
+import { DATOCMS_SHOWDRAFTS } from '$app/env/public';
+
+export const previewMode = DATOCMS_SHOWDRAFTS == 'true';
 
 // ToDo get this from contentful?
 export const navigation = [

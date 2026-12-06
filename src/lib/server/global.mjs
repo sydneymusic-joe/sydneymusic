@@ -1,3 +1,7 @@
+import { DATOCMS_SHOWDRAFTS } from '$app/env/public';
+
+export const previewMode = DATOCMS_SHOWDRAFTS == 'true';
+
 import ical from 'ical-generator';
 
 export const createCalendarLink = (event, venue) => {
