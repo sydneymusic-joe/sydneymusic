@@ -1,7 +1,3 @@
-import { DATOCMS_SHOWDRAFTS } from '$app/env/public';
-
-export const previewMode = DATOCMS_SHOWDRAFTS == 'true';
-
 // ToDo get this from contentful?
 export const navigation = [
 	{ title: 'Gigs', href: '/gig-guide' },

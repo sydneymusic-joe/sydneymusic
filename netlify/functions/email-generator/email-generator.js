@@ -1,7 +1,5 @@
 import { formatDate, groupBy, formatDay } from '../../../src/lib/globals.mjs';
-import { createCalendarLink } from '../../../src/lib/server/globals.mjs';
 import { GraphQLClient, gql } from 'graphql-request';
-import { marked } from 'marked';
 
 export default async (req, context) => {
 	let ret = await generate();
