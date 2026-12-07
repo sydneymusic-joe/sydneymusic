@@ -1,5 +1,5 @@
 /** @type {import('./$types').EntryGenerator} */
-import APId from '#lib/datocms/index.js';
+import APId from '#lib/server/datocms/index.js';
 
 const getReads = async () => {
 	const data = await APId(`query {

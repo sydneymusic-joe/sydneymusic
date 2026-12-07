@@ -1,5 +1,4 @@
 <script>
-	import { mds } from '../donorstats.js';
 	import Button from './button.svelte';
 	import Heading from './heading.svelte';
 
@@ -18,8 +17,6 @@
 
 	/** @type {Props} */
 	let { donorStats, class: className } = $props();
-
-	donorStats = mds;
 </script>
 
 <div class="mx-[-20px] bg-merchbrown p-5 text-center text-white md:mr-10 md:ml-0 md:p-10">
@@ -28,8 +25,7 @@
 		<div class="mx-3 flex flex-row justify-center gap-x-3">
 			<div><img src="/banksia.svg" class="h-12" alt="Pixelated Banksia icon" /></div>
 			<Heading class="font-normal text-ruby uppercase"
-				><div class="stretch leading-[1.9] md:leading-[1.3]">Fundraiser FY27</div></Heading
-			>
+				><div class="stretch leading-[1.9] md:leading-[1.3]">Fundraiser FY27</div></Heading>
 			<div><img src="/padlock.svg" class="h-12" alt="Pixelated unlocked padlock icon" /></div>
 		</div>
 		<div></div>
@@ -58,11 +54,10 @@
 				type="radio"
 				name="donoramount"
 				data-buttonhref="https://square.link/u/L0GTRapn"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$2</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -70,11 +65,10 @@
 				type="radio"
 				name="donoramount"
 				data-buttonhref="https://square.link/u/Gw8URGj2"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$5</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -83,11 +77,10 @@
 				name="donoramount"
 				data-buttonhref="https://square.link/u/hbwswm65"
 				checked=""
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$10</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -95,11 +88,10 @@
 				type="radio"
 				name="donoramount"
 				data-buttonhref="https://square.link/u/otfmCL39"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$25</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -107,11 +99,10 @@
 				type="radio"
 				name="donoramount"
 				data-buttonhref="https://square.link/u/moL86XF5"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$50</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -119,11 +110,10 @@
 				type="radio"
 				name="donoramount"
 				data-buttonhref="https://square.link/u/Dicl3TrR"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">$200</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -132,11 +122,10 @@
 				name="donoramount"
 				data-buttonhref="https://square.link/u/PbEmze4h"
 				data-buttonlabel="Make a one-off donation"
-				class="peer sr-only"
-			/>
+				class="peer sr-only" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">I’d like to make a one-off donation</span>
 		</label>
 		<label class="relative flex cursor-pointer items-center">
@@ -145,11 +134,10 @@
 				name="donoramount"
 				class="peer sr-only"
 				data-buttonhref="https://store.sydneymusic.net"
-				data-buttonlabel="Shop for merch"
-			/>
+				data-buttonlabel="Shop for merch" />
 			<div
-				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby"
-			></div>
+				class="h-6 w-6 rounded-full border-2 border-ruby bg-transparent peer-checked:border-ruby peer-checked:bg-ruby">
+			</div>
 			<span class="ml-2 text-white">I’d like to buy a t-shirt or stickers!</span>
 		</label>
 	</div>
@@ -160,8 +148,7 @@
 			variant="primary"
 			id="support-button"
 			href="https://square.link/u/hbwswm65"
-			target="_blank"
-		/>
+			target="_blank" />
 		<Button label="Learn more" href="/support" target="_blank" />
 	</div>
 
@@ -210,22 +197,20 @@
 				></path>
 				<polygon
 					fill="currentColor"
-					points="717,181.1 717,123.8 785.4,123.8 785.4,90.5 717,90.5 717,39 789,39 789,5.6 654.3,5.6 654.3,214.3 792.9,214.3 
-		792.9,181.1 	"
-				></polygon>
+					points="717,181.1 717,123.8 785.4,123.8 785.4,90.5 717,90.5 717,39 789,39 789,5.6 654.3,5.6 654.3,214.3 792.9,214.3
+		792.9,181.1 	"></polygon>
 				<path
 					fill="currentColor"
 					d="M525.4,5.6H433v208.7h101.9c62.5,0,102.8-39.4,102.8-100.5C637.4,51.1,590.3,5.6,525.4,5.6z M572.6,105.5
-		c0,38.8-15.4,80.1-58.8,80.1h-20.9V34.2h18.8C553.8,34.2,572.6,70,572.6,105.5z"
-				></path>
+		c0,38.8-15.4,80.1-58.8,80.1h-20.9V34.2h18.8C553.8,34.2,572.6,70,572.6,105.5z"></path>
 				<path
 					fill="currentColor"
 					d="M410.8,19.6L393.3,2.1l-21.5,21.5C353,8.9,328.8,0,302.3,0C240,0,191.4,48.3,191.4,110c0,26.7,9.2,50.9,24.6,69.8
 		l-21.1,21.1l17.5,17.5l21.3-21.3c18.8,14.4,42.5,23.1,68.6,23.1c62.3,0,110.9-48.2,110.9-109.9c0-26.3-8.8-50.2-23.8-68.8
 		L410.8,19.6z M302.4,27.3c19.4,0,30.7,12.7,37.3,28.6l-81.5,81.5c-1.5-10.4-1.9-20.4-1.9-27.5C256.3,85.2,260.9,27.3,302.4,27.3z
 		 M346.6,83.8c1.3,10,1.7,19.2,1.7,26.1c0,24.8-4.4,82.6-46.1,82.6c-19,0-30.2-12.1-36.9-27.7L346.6,83.8z"
-				></path></g
-			></svg
-		> for covering 20% of our monthly budget through FY27.
+				></path
+				></g
+			></svg> for covering 20% of our monthly budget through FY27.
 	</div>
 </div>

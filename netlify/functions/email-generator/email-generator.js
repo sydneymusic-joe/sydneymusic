@@ -1,6 +1,5 @@
-import { formatDate, groupBy, formatDay, createCalendarLink } from '../../../src/lib/globals.mjs';
+import { formatDate, groupBy, formatDay } from '../../../src/lib/globals.mjs';
 import { GraphQLClient, gql } from 'graphql-request';
-import { marked } from 'marked';
 
 export default async (req, context) => {
 	let ret = await generate();
@@ -37,7 +36,7 @@ const getGigs = async () => {
 		data = await client.request(gql`{allEvents(
             orderBy: gigStartDate_ASC,
             skip:${idx * 100},
-            first: 100, 
+            first: 100,
             filter: {
                 gigStartDate : { gte : "${dateFrom.toISOString()}", lt : "${dateTo.toISOString()}" }
             }

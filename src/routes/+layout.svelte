@@ -15,8 +15,6 @@
 	let { children, data } = $props();
 	let { url } = page;
 
-	const { donorStats } = data;
-
 	// Split Test: Show the notice on the homepage, reads, venues VS the support popover
 	// const showNotice = url.pathname === "/" || ['/reads', '/gig-guide/venues'].some(path => url.pathname.startsWith(path));
 	const showNotice = false;
@@ -31,6 +29,6 @@
 	</script>
 </svelte:head>
 
-<Header {showNotice} {donorStats} />
+<Header {showNotice} donorStats={data.donorStats} />
 {@render children?.()}
 <Footer />

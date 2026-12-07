@@ -1,7 +1,7 @@
 export const csr = false;
 import { render, renderNodeRule } from 'datocms-structured-text-to-html-string';
 import { isHeading } from 'datocms-structured-text-utils';
-import API from '#lib/datocms/index.js';
+import API from '#lib/server/datocms/index.js';
 import { previewMode, formatDateLong } from '#lib/globals.mjs';
 
 function htmlEncode(s) {

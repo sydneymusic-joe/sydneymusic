@@ -1,5 +1,6 @@
-import APId from '#lib/datocms/index.js';
+import APId from '#lib/server/datocms/index.js';
 import { formatDate, groupBy, formatDay } from '#lib/globals.mjs';
+import { createCalendarLink } from '#lib/server/global.mjs';
 
 const getGigs = async () => {
 	const d = new Date();
@@ -7,7 +8,7 @@ const getGigs = async () => {
 	const data = await APId(`{
 		allEvents(
 		  orderBy: [_publishedAt_DESC],
-		  first: 50, 
+		  first: 50,
 		  filter: { gigStartDate : { gte: "${new Date(d.setHours(0)).toISOString()}" } }
 		) {
 			gigStartDate
@@ -35,7 +36,8 @@ const getGigs = async () => {
 
 			let dU = new Date(i._publishedAt);
 			let d = new Date(gigStartDate);
-			return {
+
+			let gig = {
 				updatedNice: `${dU.toTimeString().substring(0, 5)} on ${dU.getDate()} ${formatDate(dU)}`,
 				isNew: i._publishedAt == i._firstPublishedAt,
 				date: d,
@@ -46,6 +48,9 @@ const getGigs = async () => {
 					(d.getHours() >= 12 ? 'pm' : 'am'),
 				...rest
 			};
+
+			gig.calendarLink = createCalendarLink(gig);
+			return gig;
 		});
 
 		return event;

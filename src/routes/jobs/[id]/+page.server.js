@@ -1,4 +1,4 @@
-import APId from '#lib/datocms/index.js';
+import APId from '#lib/server/datocms/index.js';
 
 export async function load({ params }) {
 	const jobs = APId(`{

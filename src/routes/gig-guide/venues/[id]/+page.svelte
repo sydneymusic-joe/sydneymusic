@@ -1,5 +1,4 @@
 <script>
-	import { createCalendarLink } from '#lib/globals.mjs';
 	import { render } from 'datocms-structured-text-to-html-string';
 
 	import Event from '#lib/components/event.svelte';
@@ -28,14 +27,12 @@
 	<picture>
 		<source
 			srcset="/canman-gigs@2x.png 2560w, /canman-gigs@1x.png 1280w"
-			media="(min-width : 640px)"
-		/>
+			media="(min-width : 640px)" />
 		<source srcset="/canman-gigs-mobile.png" media="(max-width : 640px)" />
 		<img
 			src="/canman-gigs@1x.png"
 			alt="SydneyMusic.net mascot Can Man loves a gig"
-			class="mx-auto aspect-3/1 w-full object-cover sm:aspect-banner lg:max-w-5xl"
-		/>
+			class="mx-auto aspect-3/1 w-full object-cover sm:aspect-banner lg:max-w-5xl" />
 	</picture>
 
 	<div class="mx-auto mt-10 max-w-5xl space-y-32 px-5 pb-24">
@@ -92,8 +89,7 @@
 							<div class="accordion-header flex cursor-pointer items-center transition">
 								<h2 class="text-2xl font-bold uppercase italic">
 									Upcoming Gigs <span class="font-normal text-gray-500"
-										>({eventsFuture.childCount})</span
-									>
+										>({eventsFuture.childCount})</span>
 								</h2>
 							</div>
 							<div class="accordion-content max-h-0 overflow-hidden">
@@ -110,11 +106,9 @@
 											{#each month.items as { label, items }}
 												<div class="day relative flex items-start">
 													<div
-														class="sticky top-10 grid items-center justify-center pr-8 text-center font-bold sm:pr-10 sm:pl-3"
-													>
+														class="sticky top-10 grid items-center justify-center pr-8 text-center font-bold sm:pr-10 sm:pl-3">
 														<p
-															class="text-base leading-none font-semibold text-ruby uppercase sm:text-lg"
-														>
+															class="text-base leading-none font-semibold text-ruby uppercase sm:text-lg">
 															{label.split(':')[1].substr(0, 3)}
 														</p>
 														<p class="text-3xl leading-none sm:text-4xl">{label.split(':')[0]}</p>
@@ -125,14 +119,13 @@
 																name={event.promotedName}
 																gigId={event.id}
 																performers={event.performersListJson}
-																calendarLink={createCalendarLink(event, venueData)}
+																calendarLink={event.calendarLink}
 																venue={venueData}
 																website={event.ticketUrl}
 																comment={event.furtherInfo}
 																initials={event.furtherInfoContributorInitials}
 																time={event.time}
-																isFree={event.isFree}
-															/>
+																isFree={event.isFree} />
 														{/each}
 													</div>
 												</div>
@@ -162,11 +155,9 @@
 										{#each month.items as { label, items }}
 											<div class="day relative flex items-start">
 												<div
-													class="sticky top-10 grid items-center justify-center pr-8 text-center font-bold sm:pr-10 sm:pl-3"
-												>
+													class="sticky top-10 grid items-center justify-center pr-8 text-center font-bold sm:pr-10 sm:pl-3">
 													<p
-														class="text-base leading-none font-semibold text-ruby uppercase sm:text-lg"
-													>
+														class="text-base leading-none font-semibold text-ruby uppercase sm:text-lg">
 														{label.split(':')[1].substr(0, 3)}
 													</p>
 													<p class="text-3xl leading-none sm:text-4xl">{label.split(':')[0]}</p>
@@ -177,14 +168,13 @@
 															name={event.promotedName}
 															gigId={event.id}
 															performers={event.performersListJson}
-															calendarLink={createCalendarLink(event, venueData)}
+															calendarLink={event.calendarLink}
 															venue={venueData}
 															website={event.ticketUrl}
 															comment={event.furtherInfo}
 															initials={event.furtherInfoContributorInitials}
 															time={event.time}
-															isFree={event.isFree}
-														/>
+															isFree={event.isFree} />
 													{/each}
 												</div>
 											</div>

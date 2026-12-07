@@ -1,8 +1,9 @@
 <script>
 	import SeoSocial from '#lib/components/seo-social.svelte';
-	import { formatDay, formatDateLong, createCalendarLink } from '#lib/globals.mjs';
+	import { formatDay, formatDateLong } from '#lib/globals.mjs';
 	import Event from '#lib/components/event.svelte';
 	import Heading from '#lib/components/heading.svelte';
+
 	let { data } = $props();
 </script>
 
@@ -10,8 +11,7 @@
 
 <div class="mx-auto mt-10 max-w-5xl space-y-4 px-5">
 	<Heading level={1} variant="xl" class="notch-left"
-		>Gig Guide <span class="text-ruby">Latest 50 Updates</span></Heading
-	>
+		>Gig Guide <span class="text-ruby">Latest 50 Updates</span></Heading>
 </div>
 
 <div class="mx-auto mt-5 max-w-5xl space-y-32 px-5 pb-24">
@@ -38,14 +38,12 @@
 							<div class="flex items-center space-x-2">
 								{#if event.isNew}
 									<div
-										class="rounded-lg bg-red-500 px-3 py-px text-[10px] font-semibold text-white"
-									>
+										class="rounded-lg bg-red-500 px-3 py-px text-[10px] font-semibold text-white">
 										NEW
 									</div>
 								{:else}
 									<div
-										class="rounded-lg bg-blue-500 px-3 py-px text-[10px] font-semibold text-white"
-									>
+										class="rounded-lg bg-blue-500 px-3 py-px text-[10px] font-semibold text-white">
 										UPDATED
 									</div>
 								{/if}
@@ -59,14 +57,13 @@
 								name={event.promotedName}
 								gigId={event.id}
 								performers={event.performersListJson}
-								calendarLink={createCalendarLink(event)}
+								calendarLink={event.calendarLink}
 								venue={event.venue}
 								website={event.ticketUrl}
 								comment={event.furtherInfo}
 								initials={event.furtherInfoContributorInitials}
 								time={event.time}
-								isFree={event.isFree}
-							/>
+								isFree={event.isFree} />
 						</div>
 					{/each}
 				</div>
@@ -77,8 +74,7 @@
 				<div class="prose prose-sm">
 					<p>
 						You can send feedback to <a href="mailto:contact@sydneymusic.net"
-							>contact@sydneymusic.net</a
-						>
+							>contact@sydneymusic.net</a>
 					</p>
 				</div>
 			</div>
