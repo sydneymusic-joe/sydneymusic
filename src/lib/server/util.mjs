@@ -64,9 +64,10 @@ export const formatGigEvent = (event) => {
 		keywords: null,
 		website: event.ticketUrl ? getAffiliateLink(event.ticketUrl) : null,
 		localeDateString,
-		furtherInfoContributorInitials: event.furtherInfoContributorInitials || 'NB',
 		...event
 	};
+
+	gig.furtherInfoContributorInitials ||= 'NB';
 
 	gig.calendarLink = createCalendarLink(gig, event);
 	return gig;
