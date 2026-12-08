@@ -1,4 +1,5 @@
-import { formatDate, groupBy, formatDay } from '../../../src/lib/globals.mjs';
+import { formatDate, formatDay } from '../../../src/lib/util/dates.mjs';
+import { groupBy } from '../../../src/lib/server/util.mjs';
 import { GraphQLClient, gql } from 'graphql-request';
 
 export default async (req, context) => {

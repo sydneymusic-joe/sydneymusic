@@ -1,23 +1,13 @@
 export const csr = true;
 
 import APId from '#lib/server/datocms/index.js';
-import { formatDate, groupBy } from '#lib/globals.mjs';
-import { createCalendarLink } from '#lib/server/global.mjs';
-
-function formatLastUpdated(date) {
-	let lastUpdated = new Date(date);
-	return `${lastUpdated.getDate()} ${formatDate(lastUpdated)} @ ${lastUpdated
-		.toTimeString()
-		.substring(0, 5)}`;
-}
-function formatLocaleDateString(date) {
-	return new Date(date).toLocaleDateString('en-AU', {
-		weekday: 'long',
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric'
-	});
-}
+import { formatDate, formatLocaleDateString, formatLastUpdated } from '#lib/util/dates.mjs';
+import {
+	createCalendarLink,
+	getAffiliateLink,
+	formatGigEvent,
+	groupBy
+} from '#lib/server/util.mjs';
 
 const getLastUpdated = async () => {
 	const data = await APId(`{
@@ -84,11 +74,10 @@ const getGigs = async () => {
 	}
 
 	const gigs = data.map((event) => {
-		const date = new Date(event.gigStartDate);
-		const localeDateString = formatLocaleDateString(date);
-		const time = date.toLocaleTimeString('en-AU', { timeStyle: 'short' });
-		const keywords = [
-			localeDateString,
+		const gig = formatGigEvent(event);
+
+		gig.keywords = [
+			gig.localeDateString,
 			event.promotedName ?? '',
 			(event.performersListJson ?? []).length ? event.performersListJson.join(' ') : '',
 			event.venue.venueName ?? '',
@@ -98,16 +87,6 @@ const getGigs = async () => {
 		]
 			.join(' ')
 			.trim();
-
-		const gig = {
-			date,
-			time,
-			keywords,
-			localeDateString,
-			...event
-		};
-
-		gig.calendarLink = createCalendarLink(gig);
 
 		return gig;
 	});
