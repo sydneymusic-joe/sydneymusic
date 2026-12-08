@@ -59,7 +59,7 @@
 								performers={event.performersListJson}
 								calendarLink={event.calendarLink}
 								venue={event.venue}
-								website={event.ticketUrl}
+								website={event.website}
 								comment={event.furtherInfo}
 								initials={event.furtherInfoContributorInitials}
 								time={event.time}

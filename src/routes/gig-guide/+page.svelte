@@ -213,13 +213,18 @@
 
 <main class="min-h-screen w-screen">
 	<header>
-		<div
-			class="relative h-48 py-5 md:h-72 md:py-8"
-			style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%">
-			<div class="flex h-full flex-col items-center justify-items-end">
+		<div class="relative h-48 py-5 md:h-72 md:py-8 lg:container lg:mx-auto">
+			<img
+				src="/teebg.jpg"
+				width="1395"
+				height="288"
+				fetchpriority="high"
+				alt="T-shirts shipping now banner"
+				class="absolute top-0 bottom-0 mx-auto h-48 w-full overflow-hidden object-cover object-[center_35%] md:h-72" />
+			<div class="flex items-center justify-center">
 				<Button
 					href="https://store.sydneymusic.net"
-					class="text-md bg-white"
+					class="text-md z-20 bg-white"
 					variant="outline"
 					label="T-shirts shipping now!"></Button>
 			</div>
@@ -342,9 +347,9 @@
 										performers={event.performersListJson}
 										calendarLink={event.calendarLink}
 										venue={event.venue}
-										website={event.ticketUrl}
+										website={event.website}
 										comment={event.furtherInfo}
-										initials={event.furtherInfoContributorInitials}
+										initials={event.furtherInfoContributorInitials || 'NB'}
 										time={event.time}
 										isFree={event.isFree}
 										isPwyc={event.isPwyc} />
