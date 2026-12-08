@@ -1,6 +1,8 @@
 export const csr = false;
 import API from '#lib/server/datocms/index.js';
-import { previewMode, formatDate, groupBy } from '#lib/globals.mjs';
+import { formatDate } from '#lib/util/dates.mjs';
+import { previewMode } from '#lib/globals.mjs';
+import { groupBy } from '#lib/server/util.mjs';
 
 const getReads = async () => {
 	const data = await API(`query {

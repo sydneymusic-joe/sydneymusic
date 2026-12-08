@@ -1,6 +1,6 @@
 import APId from '#lib/server/datocms/index.js';
-import { formatDate, groupBy, formatDay } from '#lib/globals.mjs';
-import { createCalendarLink } from '#lib/server/global.mjs';
+import { formatDate, formatDay } from '#lib/util/dates.mjs';
+import { createCalendarLink, groupBy } from '#lib/server/util.mjs';
 
 const getGigs = async () => {
 	const d = new Date();
@@ -37,6 +37,7 @@ const getGigs = async () => {
 			let dU = new Date(i._publishedAt);
 			let d = new Date(gigStartDate);
 
+			// TODO add some of these fields to the formatter in server/util
 			let gig = {
 				updatedNice: `${dU.toTimeString().substring(0, 5)} on ${dU.getDate()} ${formatDate(dU)}`,
 				isNew: i._publishedAt == i._firstPublishedAt,
@@ -59,9 +60,5 @@ const getGigs = async () => {
 };
 
 export async function load() {
-	let gigs = await getGigs();
-
-	return {
-		gigs
-	};
+	return { gigs: await getGigs() };
 }

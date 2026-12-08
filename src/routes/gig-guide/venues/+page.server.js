@@ -1,7 +1,7 @@
 export const csr = false;
 
 import APId from '#lib/server/datocms/index.js';
-import { groupBy } from '#lib/globals.mjs';
+import { groupBy } from '#lib/server/util.mjs';
 
 const getVenues = async () => {
 	const pagesize = 400;

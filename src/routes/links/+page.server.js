@@ -1,5 +1,5 @@
 import APId from '#lib/server/datocms/index.js';
-import { groupBy } from '#lib/globals.mjs';
+import { groupBy } from '#lib/server/util.mjs';
 
 const getLinks = async () => {
 	const pagesize = 100;
