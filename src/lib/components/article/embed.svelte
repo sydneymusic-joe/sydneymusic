@@ -1,9 +1,11 @@
 <script>
 	import { isInlineItem } from 'datocms-structured-text-utils';
 	import Event from '../event.svelte';
-	import { formatDay, formatDateLong } from '#lib/globals.mjs';
+	import { formatDay, formatDateLong } from '#lib/util/dates.mjs';
 
 	let { link, node } = $props();
+
+	// TODO move this out of the client code
 	let d, hours;
 	if (link.gigStartDate) {
 		d = new Date(link.gigStartDate);
