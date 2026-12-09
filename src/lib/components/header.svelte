@@ -16,7 +16,7 @@
 </script>
 
 <header>
-	<div
+	<!--<div
 		class="flex flex-row items-center justify-center gap-x-5 bg-black py-3 text-center text-white">
 		<div><img src="/banksia.svg" class="h-14" alt="" /></div>
 		<div>
@@ -28,7 +28,7 @@
 			</div>
 		</div>
 		<div><img src="/padlock.svg" class="h-14" alt="" /></div>
-	</div>
+	</div>-->
 
 	<div class="flex justify-center lg:hidden">
 		<a href="/" class="mt-3"><Logo size="sm" stickers={false} /></a>
