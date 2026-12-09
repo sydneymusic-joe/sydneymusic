@@ -229,7 +229,7 @@
 			</div>
 		</div>
 		<div
-			class="max-w-xs bg-white md:max-w-4xl flex flex-wrap place-self-center justify-center items-center mt-5 border-2 border-black border-solid rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500"
+			class="max-w-xs m-auto bg-white md:max-w-4xl flex flex-wrap place-self-center justify-center items-center mt-5 border-2 border-black border-solid rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500"
 			style="/*background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%*/">
 			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-fan" target="_blank"><img src="/merch-maya-fan.jpg" class="h-48" alt="SydneyMusic folding fan" /></a></div>
 			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-t-shirt" target="_blank"><img src="/merch-tees.jpg" class="h-48" alt="‘Hot Shows’ SydneyMusic tee light and dark colourways" /></a></div>
