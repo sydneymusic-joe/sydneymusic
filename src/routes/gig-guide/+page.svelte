@@ -1,18 +1,17 @@
 <script>
-	import { onMount, tick } from 'svelte';
-	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '#lib/components/button.svelte';
 	import Event from '#lib/components/event.svelte';
 	import Feedprompt from '#lib/components/feedprompt.svelte';
-	import Heading from '#lib/components/heading.svelte';
-	import Playlist from '#lib/components/playlist.svelte';
-	import SeoSocial from '#lib/components/seo-social.svelte';
-	import DonationForm from '#lib/components/donation-form.svelte';
 	import FavouritesToggle from '#lib/components/gig-guide/FavouritesToggle.svelte';
 	import SharePrompt from '#lib/components/gig-guide/SharePrompt.svelte';
 	import ShareSheet from '#lib/components/gig-guide/ShareSheet.svelte';
+	import Heading from '#lib/components/heading.svelte';
+	import Playlist from '#lib/components/playlist.svelte';
+	import SeoSocial from '#lib/components/seo-social.svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 
 	let { data } = $props();
 	let searchTerm = $state('');
@@ -212,21 +211,10 @@
 <SeoSocial title="Gig Guide" />
 
 <main class="min-h-screen w-screen">
-	<header>
-		<div
-			class="relative h-48 py-5 md:h-72 md:py-8"
-			style="background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%">
-			<div class="flex h-full flex-col items-center justify-items-end">
-				<Button
-					href="https://store.sydneymusic.net"
-					class="text-md bg-white"
-					variant="outline"
-					label="T-shirts shipping now!"></Button>
-			</div>
-		</div>
+	<header class="bg-gray-200 mt-8 py-8">
 		<!-- header -->
-		<div class="mt-5 place-self-center md:place-self-auto">
-			<div class="flex justify-center">
+		<div class="place-self-center md:place-self-auto">
+			<div class="flex flex-col items-center place-self-center">
 				<Heading
 					level={1}
 					variant="md"
@@ -234,9 +222,27 @@
 					style="line-height : 1;">
 					Welcome to Sydney’s most comprehensive gig guide
 				</Heading>
+				<div class="text-xs italic mt-2">Not-for-profit • Ad-free • 100% human-researched • and <a href="/about/ai-policy" class="underline">0% AI</a>!</div>
 			</div>
-			<div class="mt-5 text-center font-semibold">
+			<div class="mt-3 text-center font-semibold">
 				There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored below.
+			</div>
+		</div>
+		<div
+			class="max-w-xs bg-white md:max-w-4xl flex flex-wrap place-self-center justify-center items-center mt-5 border-2 border-black border-solid rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500"
+			style="/*background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%*/">
+			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-fan" target="_blank"><img src="/merch-maya-fan.jpg" class="h-48" alt="SydneyMusic folding fan" /></a></div>
+			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-t-shirt" target="_blank"><img src="/merch-tees.jpg" class="h-48" alt="‘Hot Shows’ SydneyMusic tee light and dark colourways" /></a></div>
+			<div class="md:max-w-lg mt-4 md:mt-0 px-4 flex flex-col items-center justify-items-end">
+				<Heading class="font-medium m-0" variant="md" level={3}>Support SydneyMusic ...</Heading>
+				<div class="text-center">... and cross someone off your pressie list!</div>
+				<Button
+					href="https://store.sydneymusic.net"
+					class="text-md mt-5"
+					variant="primary"
+					label="T-shirts! Fans! Stickers!"></Button>
+					<div class="text-sm mt-2">or <a href="https://square.link/u/eS7bgm8M" target="_blank" class="underline">make a donation</a> as a gift</div>
+			<div class="text-xs italic mt-3 text-center">Free next-day pickup, or order by 16/12 for holidays</div>
 			</div>
 		</div>
 	</header>
