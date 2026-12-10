@@ -8,6 +8,7 @@
 	import DonationForm from '#lib/components/donation-form.svelte';
 
 	let { data } = $props();
+	console.log(data.totalEvents, data.totalVenues, data.totalArticles);
 </script>
 
 <SeoSocial />

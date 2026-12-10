@@ -86,6 +86,7 @@ export async function load({ params }) {
       allArticles(filter: { slug: {eq:"${params.id}" }}, first:1) {
           headline
           excerpt
+slug
           bodyContent {
             value
             links {
