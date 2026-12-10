@@ -1,4 +1,4 @@
-import { gql, client, MAX_RESULT_COUNT } from '#lib/server/cms/client.js';
+import { gql, client, MAX_RESULT_COUNT } from '#lib/server/cms/client';
 
 const queryAllArticlesDocument = gql`
 	query AllArticles($first: IntType) {

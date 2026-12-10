@@ -1,6 +1,6 @@
 import { DATOCMS_PREVIEW_TOKEN, DATOCMS_TOKEN } from '$app/env/private';
 import { ClientError, GraphQLClient } from 'graphql-request';
-import { previewMode } from '#lib/globals.mjs';
+import { previewMode } from '#lib/globals';
 
 export const client = new GraphQLClient(`https://graphql.datocms.com/`, {
 	headers: {
