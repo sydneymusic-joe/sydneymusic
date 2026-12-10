@@ -1,6 +1,25 @@
 // NOTE I'VE STRIPPED OUT THE REFERENCE TO globals.mjs
 import { GraphQLClient, gql } from 'graphql-request';
 
+const formatMonth = (dateOrString) => {
+	const d = new Date(dateOrString);
+	const months = [
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December'
+	];
+	return months[d.getMonth()];
+};
+
 const formatDate = (dateOrString) => {
 	const d = new Date(dateOrString);
 	return `${formatMonth(d)} ${d.getFullYear()}`;
