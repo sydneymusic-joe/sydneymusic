@@ -1,9 +1,8 @@
-import { client, gql, MAX_RESULT_COUNT } from '#lib/server/cms/client.js';
-import { form } from '$app/server';
+import { client, gql, MAX_RESULT_COUNT } from '#lib/server/cms/client';
 
 const queryAllVenuesMetaDocument = gql`
 	query AllVenuesMeta {
-		_allVenuesMeta(filter: { hideFromDirectory: { eq: false }, suburb: { isPresent: true } }) {
+		_allVenuesMeta {
 			count
 		}
 	}
@@ -11,12 +10,7 @@ const queryAllVenuesMetaDocument = gql`
 
 const queryAllVenuesDocument = gql`
 	query AllVenues($first: IntType, $offset: IntType) {
-		allVenues(
-			filter: { hideFromDirectory: { eq: false }, suburb: { isPresent: true } }
-			orderBy: [suburb_ASC, venueName_ASC]
-			first: $first
-			skip: $offset
-		) {
+		allVenues(orderBy: [suburb_ASC, venueName_ASC], first: $first, skip: $offset) {
 			...VenueFragment
 		}
 	}

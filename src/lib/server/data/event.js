@@ -1,4 +1,4 @@
-import { gql, client, MAX_RESULT_COUNT } from '#lib/server/cms/client.js';
+import { gql, client, MAX_RESULT_COUNT } from '#lib/server/cms/client';
 
 const queryAllEventsMetaDocument = gql`
 	query AllEventsMeta($startDate: DateTime) {
@@ -10,7 +10,7 @@ const queryAllEventsMetaDocument = gql`
 
 const queryAllEventsMetaPastDocument = gql`
 	query AllEventsMeta($startDate: DateTime) {
-		_allEventsMeta(filter: { gigStartDate: { gte: $startDate } }) {
+		_allEventsMeta(filter: { gigStartDate: { lt: $startDate } }) {
 			count
 		}
 	}

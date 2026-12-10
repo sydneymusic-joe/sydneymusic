@@ -7,6 +7,7 @@ const getGigs = async () => {
 	// Is this okay? (I think it's okay, but I'm not sure)
 	const n = new Date();
 	n.setHours(0, 0, 0, 0); // Start of Day
+
 	const d = new Date();
 	d.setDate(d.getDate() + 6); // 1 week
 	d.setHours(23, 59, 59, 999); // End of day
@@ -75,13 +76,31 @@ const getReads = async () => {
 	return {};
 };
 
-export async function load() {
+export async function load({ parent }) {
+	const { allEvents, allArticles } = await parent();
 	let reads = await getReads();
 	let gigs = await getGigs();
 
+	// gigs this week
+	const eventsThisWeek = upcomingEventsThisWeek(allEvents);
+	// latest reads
+	const latestReads = allArticles.slice(0, 4);
 	return {
 		title: 'Welcome',
 		reads,
-		gigs
+		gigs,
+		eventsThisWeek,
+		latestReads
 	};
+}
+
+function upcomingEventsThisWeek(events = []) {
+	const todayNextWeek = new Date();
+	todayNextWeek.setHours(0, 0, 0, 0);
+	todayNextWeek.setDate(todayNextWeek.getDate() + 7);
+
+	return events.filter((ev) => {
+		const eventDate = new Date(ev.gigStartDate);
+		return eventDate < todayNextWeek;
+	});
 }
