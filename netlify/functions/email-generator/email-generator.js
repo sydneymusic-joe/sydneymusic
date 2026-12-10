@@ -1,6 +1,47 @@
-import { formatDate, groupBy, formatDay, createCalendarLink } from '../../../src/lib/globals.mjs';
+// NOTE I'VE STRIPPED OUT THE REFERENCE TO globals.mjs
 import { GraphQLClient, gql } from 'graphql-request';
-import { marked } from 'marked';
+
+const formatMonth = (dateOrString) => {
+	const d = new Date(dateOrString);
+	const months = [
+		'January',
+		'February',
+		'March',
+		'April',
+		'May',
+		'June',
+		'July',
+		'August',
+		'September',
+		'October',
+		'November',
+		'December'
+	];
+	return months[d.getMonth()];
+};
+
+const formatDate = (dateOrString) => {
+	const d = new Date(dateOrString);
+	return `${formatMonth(d)} ${d.getFullYear()}`;
+};
+
+const groupBy = (items, cb) => {
+	const group = items
+		.map((i) => ({ ...i, key: cb(i) }))
+		.reduce((acc, i) => {
+			const { key, ...item } = i; // Don't leak the key
+			const prevItems = acc[key] ? acc[key] : [];
+			return { ...acc, [key]: [...prevItems, item] };
+		}, {});
+
+	return Object.entries(group).map(([key, value]) => ({ label: key, items: value }));
+};
+
+export const formatDay = (dateOrString) => {
+	const d = new Date(dateOrString);
+	const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+	return days[d.getDay()];
+};
 
 export default async (req, context) => {
 	let ret = await generate();
