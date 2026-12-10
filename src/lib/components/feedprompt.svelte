@@ -1,10 +1,4 @@
-<script>
-	import DonationForm from './donation-form.svelte';
-	import DonationPrompt from './donation-prompt.svelte';
-	import EmailSignup from './email-signup.svelte';
-
-	const { index, donorStats } = $props();
-
+<script module>
 	let prompts = [
 		{
 			type: 'donorprompt'
@@ -105,7 +99,14 @@
 			`
 		}
 	];
+</script>
 
+<script>
+	import DonationForm from './donation-form.svelte';
+	import DonationPrompt from './donation-prompt.svelte';
+	import EmailSignup from './email-signup.svelte';
+
+	const { index, donorStats } = $props();
 	let currentPrompt = $derived(prompts[index % prompts.length]);
 </script>
 

@@ -1,6 +1,6 @@
 import APId from '#lib/server/datocms/index.js';
-import { groupBy, formatDayOfWeek, formatDateLong } from '#lib/globals.mjs';
-import { createCalendarLink } from '#lib/server/global.mjs';
+import { formatDayOfWeek, formatDateLong } from '#lib/util/dates.mjs';
+import { createCalendarLink, groupBy, formatGigEvent } from '#lib/server/util.mjs';
 
 const getGigs = async () => {
 	// ToDo: We're doing this in the or server's local timezone.
@@ -50,23 +50,7 @@ const getGigs = async () => {
     }`);
 
 	if (data) {
-		let event = data.allEvents.map((i) => {
-			let { gigStartDate, ...rest } = i;
-			let d = new Date(gigStartDate);
-			let gig = {
-				date: d,
-				time:
-					(d.getHours() % 12) +
-					':' +
-					d.getMinutes().toString().padStart(2, '0') +
-					(d.getHours() >= 12 ? 'pm' : 'am'),
-				...rest
-			};
-
-			gig.calendarLink = createCalendarLink(gig);
-			return gig;
-		});
-
+		let event = data.allEvents.map(formatGigEvent);
 		let byDay = groupBy(event, ({ date }) => `${formatDayOfWeek(date)}:${formatDateLong(date)}`);
 
 		byDay.thisWeek = counter._allEventsMeta.count;

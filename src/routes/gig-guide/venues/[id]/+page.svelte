@@ -121,7 +121,7 @@
 																performers={event.performersListJson}
 																calendarLink={event.calendarLink}
 																venue={venueData}
-																website={event.ticketUrl}
+																website={event.website}
 																comment={event.furtherInfo}
 																initials={event.furtherInfoContributorInitials}
 																time={event.time}
@@ -170,7 +170,7 @@
 															performers={event.performersListJson}
 															calendarLink={event.calendarLink}
 															venue={venueData}
-															website={event.ticketUrl}
+															website={event.website}
 															comment={event.furtherInfo}
 															initials={event.furtherInfoContributorInitials}
 															time={event.time}

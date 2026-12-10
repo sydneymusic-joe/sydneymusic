@@ -1,8 +1,8 @@
 <script>
 	import SeoSocial from '#lib/components/seo-social.svelte';
-	import { formatDay, formatDateLong } from '#lib/globals.mjs';
 	import Event from '#lib/components/event.svelte';
 	import Heading from '#lib/components/heading.svelte';
+	import { formatDay, formatDateLong } from '#lib/util/dates.mjs';
 
 	let { data } = $props();
 </script>
@@ -59,7 +59,7 @@
 								performers={event.performersListJson}
 								calendarLink={event.calendarLink}
 								venue={event.venue}
-								website={event.ticketUrl}
+								website={event.website}
 								comment={event.furtherInfo}
 								initials={event.furtherInfoContributorInitials}
 								time={event.time}
