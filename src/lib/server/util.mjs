@@ -13,6 +13,16 @@ export const groupBy = (items, cb) => {
 	return Object.entries(group).map(([key, value]) => ({ label: key, items: value }));
 };
 
+export const quickGroupBy = (items, cb) => {
+	const map = new Map();
+	for (const item of items) {
+		const key = cb(item);
+		if (!map.has(key)) map.set(key, []);
+		map.set(key, [...map.get(key), item]);
+	}
+	return Array.from(map, ([label, items]) => ({ label, items }));
+};
+
 export const createCalendarLink = (event, venue) => {
 	const v = venue ? venue : event.venue;
 	const start = new Date(event.date);

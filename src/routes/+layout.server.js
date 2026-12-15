@@ -15,68 +15,56 @@ import {
 import { queryAllJobs } from '#lib/server/data/job';
 import { queryAllLinks } from '#lib/server/data/link';
 import { queryLinkInBio } from '#lib/server/data/linkInBio.js';
+import { formatGigEvent } from '#lib/server/util.mjs';
 
-let venueGigCache;
+let venueLookup, allEventsByVenueID, allEventsPastByVenueID;
 let donorStatsPromise,
 	eventsPromise,
 	pastEventsPromise,
 	venuesPromise,
-	articlesPromise,
-	jobsPromise,
-	linksPromise,
-	linkInBioPromise;
+	// articlesPromise,
+	// jobsPromise,
+	// linksPromise,
+	// linkInBioPromise;
 
 export async function load({ fetch }) {
-	venueGigCache = new Map();
 	const [
 		donorStats,
 		allEvents,
 		allEventsPast,
 		allVenues,
-		{ allArticles },
-		{ allJobs },
-		{ allLinks },
-		{ linkInBio }
+		// { allArticles },
+		// { allJobs },
+		// { allLinks },
+		// { linkInBio }
 	] = await Promise.all([
 		(donorStatsPromise ??= fetchDonorStats(fetch)),
 		(eventsPromise ??= queryAllEvents()),
 		(pastEventsPromise ??= queryAllEventsPast()),
 		(venuesPromise ??= queryAllVenues()),
-		(articlesPromise ??= queryAllArticles()),
-		(jobsPromise ??= queryAllJobs()),
-		(linksPromise ??= queryAllLinks()),
-		(linkInBioPromise ??= queryLinkInBio())
+		// (articlesPromise ??= queryAllArticles()),
+		// (jobsPromise ??= queryAllJobs()),
+		// (linksPromise ??= queryAllLinks()),
+		// (linkInBioPromise ??= queryLinkInBio())
 	]);
 
-	// venue past gigs
-	// const venueId = 'ClDnA1Z_TSOYSCUDImT7eg';
-	// const pastVenueEvents = eventsByVenueID(allEventsPast, { cacheKey: 'past', venueId });
-	// // venue upcoming gigs
-	// const upcomingVenueEvents = eventsByVenueID(allEvents, { cacheKey: 'upcoming', venueId });
+	allEventsByVenueID ??= seedEventsByVenueID(allEvents);
+	allEventsPastByVenueID ??= seedEventsByVenueID(allEventsPast);
+	venueLookup ??= seedVenueLookup(allVenues);
 
 	return {
 		donorStats,
 		allEvents,
 		allEventsPast,
 		allVenues,
-		allArticles,
-		allJobs,
-		allLinks,
-		linkInBio
+		venueLookup,
+		// allArticles,
+		// allJobs,
+		// allLinks,
+		// linkInBio,
 	};
 }
 
-function eventsByVenueID(events, { cacheKey = '$$', venueId }) {
-	const key = cacheKey.concat('__', venueId);
-
-	if (venueGigCache.has(key)) {
-		return venueCache.get(key);
-	}
-
-	const results = events.filter((ev) => ev.venue.id === venueId);
-	venueGigCache.set(key, results);
-	return results;
-}
 
 async function queryAllEvents() {
 	const currentDate = new Date();
@@ -102,4 +90,26 @@ async function queryAllVenues() {
 	const { _allVenuesMeta } = await queryAllVenuesMeta();
 	const batchResponse = await queryAllVenuesBatch(_allVenuesMeta.count);
 	return batchResponse.flatMap((res) => res.data.allVenues);
+}
+
+function seedVenueLookup(allVenues) {
+	const map = new Map();
+	for (const venue of allVenues) {
+		const venueData = { ...venue };
+		venueData.pastEvents = allEventsPastByVenueID.get(venue.id) ?? [];
+		venueData.upcomingEvents = allEventsByVenueID.get(venue.id) ?? [];
+		map.set(venue.slug, venueData);
+	}
+	return map;
+}
+
+function seedEventsByVenueID(events) {
+	const map = new Map();
+	for (const event of events) {
+		const venueId = event.venue.id;
+		const formattedEvent = formatGigEvent(event);
+		if (!map.has(venueId)) map.set(venueId, []);
+		map.set(venueId, [...map.get(venueId), formattedEvent]);
+	}
+	return map;
 }

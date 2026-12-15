@@ -1,13 +1,12 @@
 import APId from '#lib/server/datocms/index.js';
 import { formatDayOfWeek, formatDateLong } from '#lib/util/dates.mjs';
-import { createCalendarLink, groupBy, formatGigEvent } from '#lib/server/util.mjs';
+import { createCalendarLink, groupBy } from '#lib/server/util.mjs';
 
 const getGigs = async () => {
 	// ToDo: We're doing this in the or server's local timezone.
 	// Is this okay? (I think it's okay, but I'm not sure)
 	const n = new Date();
 	n.setHours(0, 0, 0, 0); // Start of Day
-
 	const d = new Date();
 	d.setDate(d.getDate() + 6); // 1 week
 	d.setHours(23, 59, 59, 999); // End of day
@@ -51,7 +50,23 @@ const getGigs = async () => {
     }`);
 
 	if (data) {
-		let event = data.allEvents.map(formatGigEvent);
+		let event = data.allEvents.map((i) => {
+			let { gigStartDate, ...rest } = i;
+			let d = new Date(gigStartDate);
+			let gig = {
+				date: d,
+				time:
+					(d.getHours() % 12) +
+					':' +
+					d.getMinutes().toString().padStart(2, '0') +
+					(d.getHours() >= 12 ? 'pm' : 'am'),
+				...rest
+			};
+
+			gig.calendarLink = createCalendarLink(gig);
+			return gig;
+		});
+
 		let byDay = groupBy(event, ({ date }) => `${formatDayOfWeek(date)}:${formatDateLong(date)}`);
 
 		byDay.thisWeek = counter._allEventsMeta.count;
@@ -76,31 +91,13 @@ const getReads = async () => {
 	return {};
 };
 
-export async function load({ parent }) {
-	const { allEvents, allArticles } = await parent();
+export async function load() {
 	let reads = await getReads();
 	let gigs = await getGigs();
 
-	// gigs this week
-	const eventsThisWeek = upcomingEventsThisWeek(allEvents);
-	// latest reads
-	const latestReads = allArticles.slice(0, 4);
 	return {
 		title: 'Welcome',
 		reads,
-		gigs,
-		eventsThisWeek,
-		latestReads
+		gigs
 	};
-}
-
-function upcomingEventsThisWeek(events = []) {
-	const todayNextWeek = new Date();
-	todayNextWeek.setHours(0, 0, 0, 0);
-	todayNextWeek.setDate(todayNextWeek.getDate() + 7);
-
-	return events.filter((ev) => {
-		const eventDate = new Date(ev.gigStartDate);
-		return eventDate < todayNextWeek;
-	});
 }

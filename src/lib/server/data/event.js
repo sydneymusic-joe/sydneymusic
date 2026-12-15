@@ -38,6 +38,7 @@ export const queryAllEventsDocument = gql`
 		furtherInfoContributorInitials
 		isFree
 		isPwyc
+		_publishedAt
 		venue {
 			venueName
 			address

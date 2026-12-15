@@ -9,71 +9,30 @@ import {
 	groupBy
 } from '#lib/server/util.mjs';
 
-const getLastUpdated = async () => {
-	const data = await APId(`{
-		allEvents(
-			orderBy: [_publishedAt_DESC],
-			first : 1
-			) {
-				_publishedAt
-			}
-		}
-	`);
+const getLastUpdated = (allEvents) => {
+	let previousDate = new Date(0);
 
-	if (!data) return null;
-	return formatLastUpdated(data.allEvents[0]._publishedAt);
+	for (const event of allEvents) {
+		let nextDate = new Date(event._publishedAt);
+		if (nextDate > previousDate) {
+			previousDate = nextDate;
+		}
+	}
+
+	return formatLastUpdated(previousDate);
 };
 
-const getGigs = async () => {
-	const d = new Date();
+export async function load({ parent }) {
+	const { allEvents } = await parent();
 
-	const pagesize = 400;
-	let iter = 0;
+	return {
+		lastUpdated: getLastUpdated(allEvents),
+		gigs: formatGigGuide(allEvents)
+	};
+}
 
-	let data = [];
-	let query = '';
-	while (iter < 5) {
-		query += `
-		page${iter + 1}:allEvents(
-			orderBy: [gigStartDate_ASC],
-			first: ${pagesize},
-			skip:${iter * pagesize}
-			filter: { gigStartDate : {gte: "${new Date(d.setHours(0)).toISOString()}" }}
-		) {
-			id
-			gigStartDate
-			promotedName
-			ticketUrl
-			performersListJson
-			furtherInfo
-			furtherInfoContributorInitials
-			isFree
-			isPwyc
-			venue {
-				venueName
-				address
-				suburb
-				url,
-				slug
-			}
-		}
-		`;
-
-		iter++;
-	}
-
-	const page = await APId(`{
-		${query}
-	}`);
-
-	for (iter = 1; iter < 6; iter++) {
-		const p = page['page' + iter];
-		if (p.length == 0) break;
-
-		data = data.concat(p);
-	}
-
-	const gigs = data.map((event) => {
+function formatGigGuide(allEvents) {
+	const gigs = allEvents.map((event) => {
 		const gig = formatGigEvent(event);
 
 		gig.keywords = [
@@ -91,12 +50,8 @@ const getGigs = async () => {
 		return gig;
 	});
 
-	return { totalCount: gigs.length, items: groupBy(gigs, (g) => g.localeDateString) };
-};
-
-export async function load() {
 	return {
-		gigs: await getGigs(),
-		lastUpdated: await getLastUpdated()
+		totalCount: gigs.length,
+		items: groupBy(gigs, (g) => g.localeDateString)
 	};
 }

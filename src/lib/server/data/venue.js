@@ -25,6 +25,7 @@ const queryAllVenuesDocument = gql`
 		postcode
 		isRip
 		capacity
+		hideFromDirectory
 		blurb {
 			value
 		}
@@ -34,6 +35,7 @@ const queryAllVenuesDocument = gql`
 		}
 	}
 `;
+
 export function queryAllVenuesMeta(variables) {
 	return client.request(queryAllVenuesMetaDocument, variables);
 }

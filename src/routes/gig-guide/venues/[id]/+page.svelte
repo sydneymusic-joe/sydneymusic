@@ -4,24 +4,14 @@
 	import Event from '#lib/components/event.svelte';
 	import SeoSocial from '#lib/components/seo-social.svelte';
 	import Heading from '#lib/components/heading.svelte';
-	/**
-	 * @typedef {Object} Props
-	 * @property {any} data - export let venueData;
-	 * @property {any} [venueData]
-	 * @property {any} [eventsFuture]
-	 * @property {any} [eventsPast]
-	 */
 
-	/** @type {Props} */
-	let {
-		data,
-		venueData = data.venueData,
-		eventsFuture = data.eventsFuture,
-		eventsPast = data.eventsPast
-	} = $props();
+	let { data } = $props();
+
+	const totalUpcomingGigs = data.venue.upcomingEvents.length;
+	const totalPastGigs = data.venue.pastEvents.length;
 </script>
 
-<SeoSocial title="{venueData.venueName} venue information" />
+<SeoSocial title="{data.venue.venueName} venue information" />
 
 <main>
 	<picture>
@@ -41,33 +31,33 @@
 			<div class="space-y-10">
 				<div class="prose prose-xl">
 					<span class="mb-2.5 block text-sm font-semibold text-ruby uppercase">Venue Profile</span>
-					<h1 class="text-xl uppercase italic">{venueData.venueName}</h1>
+					<h1 class="text-xl uppercase italic">{data.venue.venueName}</h1>
 
-					{#if venueData.isRip}
+					{#if data.venue.isRip}
 						<p class="text-sm">🕯️ <strong>Note:</strong> This venue is sadly no longer with us.</p>
 					{/if}
 
 					<p>
-						<span class={venueData.address == '' ? 'text-gray-400' : ''}
-							>{venueData.address == '' ? '[Address not provided]' : venueData.address}</span
-						><br />{venueData.suburb ?? ''} NSW {venueData.postcode ?? ''} [<a
+						<span class={data.venue.address == '' ? 'text-gray-400' : ''}
+							>{data.venue.address == '' ? '[Address not provided]' : data.venue.address}</span
+						><br />{data.venue.suburb ?? ''} NSW {data.venue.postcode ?? ''} [<a
 							target="_blank"
-							href="https://duckduckgo.com/?va=a&t=hp&q={venueData.address ??
-								''},%20{venueData.suburb}&ia=maps&iaxm=maps">see map</a
+							href="https://duckduckgo.com/?va=a&t=hp&q={data.venue.address ?? ''},%20{data.venue
+								.suburb}&ia=maps&iaxm=maps">see map</a
 						>]
 					</p>
 
-					{#if venueData.url}
-						<p><a href={venueData.url} target="_blank">{venueData.url}</a></p>
+					{#if data.venue.url}
+						<p><a href={data.venue.url} target="_blank">{data.venue.url}</a></p>
 					{/if}
 
-					<p><strong>Capacity:</strong> {venueData.capacity ? venueData.capacity : 'Unknown'}</p>
+					<p><strong>Capacity:</strong> {data.venue.capacity ? data.venue.capacity : 'Unknown'}</p>
 
-					{#if venueData.blurb}
+					{#if data.venue.blurb}
 						<div class="blurb">
-							<h2 class="text-sm text-ruby uppercase">About {venueData.venueName}</h2>
+							<h2 class="text-sm text-ruby uppercase">About {data.venue.venueName}</h2>
 							<div class="prose text-sm">
-								{@html render(venueData.blurb)}
+								{@html render(data.venue.blurb)}
 							</div>
 						</div>
 					{/if}
@@ -84,20 +74,19 @@
 				</div>
 
 				<div>
-					{#if !venueData.isRip}
+					{#if !data.venue.isRip}
 						<div class="transition">
 							<div class="accordion-header flex cursor-pointer items-center transition">
 								<h2 class="text-2xl font-bold uppercase italic">
-									Upcoming Gigs <span class="font-normal text-gray-500"
-										>({eventsFuture.childCount})</span>
+									Upcoming Gigs <span class="font-normal text-gray-500">({totalUpcomingGigs})</span>
 								</h2>
 							</div>
 							<div class="accordion-content max-h-0 overflow-hidden">
-								{#if eventsFuture.length === 0}<div class="py-2 pl-3">
+								{#if totalUpcomingGigs === 0}<div class="py-2 pl-3">
 										There are no upcoming gigs listed for this venue.
 									</div>{/if}
 
-								{#each eventsFuture as month}
+								{#each data.upcomingGigs as month}
 									<div class="guide-month space-y-10">
 										<Heading level={3} variant="md" class="notch-left">
 											{month.label}
@@ -120,7 +109,7 @@
 																gigId={event.id}
 																performers={event.performersListJson}
 																calendarLink={event.calendarLink}
-																venue={venueData}
+																venue={data.venue}
 																website={event.website}
 																comment={event.furtherInfo}
 																initials={event.furtherInfoContributorInitials}
@@ -142,11 +131,11 @@
 					<div class="transition">
 						<div class="accordion-header flex cursor-pointer items-center transition">
 							<h2 class="text-2xl font-bold uppercase italic">
-								Past Gigs <span class="font-normal text-gray-500">({eventsPast.childCount})</span>
+								Past Gigs <span class="font-normal text-gray-500">({totalPastGigs})</span>
 							</h2>
 						</div>
 						<div class="accordion-content max-h-0 overflow-hidden">
-							{#each data.eventsPast as month}
+							{#each data.pastGigs as month}
 								<div class="guide-month">
 									<Heading level={3} variant="md" class="notch-left">
 										{month.label}
@@ -169,7 +158,7 @@
 															gigId={event.id}
 															performers={event.performersListJson}
 															calendarLink={event.calendarLink}
-															venue={venueData}
+															venue={data.venue}
 															website={event.website}
 															comment={event.furtherInfo}
 															initials={event.furtherInfoContributorInitials}
