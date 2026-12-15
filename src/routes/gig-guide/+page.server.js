@@ -6,21 +6,8 @@ import {
 	createCalendarLink,
 	getAffiliateLink,
 	formatGigEvent,
-	groupBy
+	quickGroupBy
 } from '#lib/server/util.mjs';
-
-const getLastUpdated = (allEvents) => {
-	let previousDate = new Date(0);
-
-	for (const event of allEvents) {
-		let nextDate = new Date(event._publishedAt);
-		if (nextDate > previousDate) {
-			previousDate = nextDate;
-		}
-	}
-
-	return formatLastUpdated(previousDate);
-};
 
 export async function load({ parent }) {
 	const { allEvents } = await parent();
@@ -29,6 +16,19 @@ export async function load({ parent }) {
 		lastUpdated: getLastUpdated(allEvents),
 		gigs: formatGigGuide(allEvents)
 	};
+}
+
+function getLastUpdated(allEvents) {
+	let previousDate = new Date(0);
+
+	for (const event of allEvents) {
+		const nextDate = new Date(event._publishedAt);
+		if (nextDate > previousDate) {
+			previousDate = nextDate;
+		}
+	}
+
+	return formatLastUpdated(previousDate);
 }
 
 function formatGigGuide(allEvents) {
@@ -52,6 +52,6 @@ function formatGigGuide(allEvents) {
 
 	return {
 		totalCount: gigs.length,
-		items: groupBy(gigs, (g) => g.localeDateString)
+		items: quickGroupBy(gigs, (g) => g.localeDateString)
 	};
 }

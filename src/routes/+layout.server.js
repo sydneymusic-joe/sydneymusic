@@ -22,17 +22,17 @@ let donorStatsPromise,
 	eventsPromise,
 	pastEventsPromise,
 	venuesPromise,
-	// articlesPromise,
-	// jobsPromise,
-	// linksPromise,
-	// linkInBioPromise;
+	articlesPromise,
+	jobsPromise,
+	linksPromise,
+	linkInBioPromise;
 
 export async function load({ fetch }) {
 	const [
 		donorStats,
 		allEvents,
 		allEventsPast,
-		allVenues,
+		allVenues
 		// { allArticles },
 		// { allJobs },
 		// { allLinks },
@@ -41,7 +41,7 @@ export async function load({ fetch }) {
 		(donorStatsPromise ??= fetchDonorStats(fetch)),
 		(eventsPromise ??= queryAllEvents()),
 		(pastEventsPromise ??= queryAllEventsPast()),
-		(venuesPromise ??= queryAllVenues()),
+		(venuesPromise ??= queryAllVenues())
 		// (articlesPromise ??= queryAllArticles()),
 		// (jobsPromise ??= queryAllJobs()),
 		// (linksPromise ??= queryAllLinks()),
@@ -57,14 +57,13 @@ export async function load({ fetch }) {
 		allEvents,
 		allEventsPast,
 		allVenues,
-		venueLookup,
+		venueLookup
 		// allArticles,
 		// allJobs,
 		// allLinks,
 		// linkInBio,
 	};
 }
-
 
 async function queryAllEvents() {
 	const currentDate = new Date();
@@ -98,6 +97,7 @@ function seedVenueLookup(allVenues) {
 		const venueData = { ...venue };
 		venueData.pastEvents = allEventsPastByVenueID.get(venue.id) ?? [];
 		venueData.upcomingEvents = allEventsByVenueID.get(venue.id) ?? [];
+
 		map.set(venue.slug, venueData);
 	}
 	return map;

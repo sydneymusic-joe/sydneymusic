@@ -38,11 +38,14 @@
 			</p>{/if}
 		<p class="text-sm text-neutral-500">
 			<span class="time">{time}</span>
-			{#if venue}<a
+			{#if venue}
+				<a
 					href="/gig-guide/venues/{venue.slug}"
-					class="venue transition-colors duration-100 ease-in-out hover:text-black hover:underline"
-					>{venue.venueName}</a
-				>{/if}
+					class="venue transition-colors duration-100 ease-in-out hover:text-black hover:underline">
+					{venue.venueName},
+				</a>
+				<span> {venue.suburb}</span>
+			{/if}
 		</p>
 	</div>
 	{#if website || calendarLink}

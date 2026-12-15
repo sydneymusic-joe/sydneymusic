@@ -65,20 +65,20 @@ export const getAffiliateLink = (url) => {
 
 export const formatGigEvent = (event) => {
 	const date = new Date(event.gigStartDate);
-	const localeDateString = formatLocaleDateString(date);
 	const time = date.toLocaleTimeString('en-AU', { timeStyle: 'short' });
+	const localeDateString = formatLocaleDateString(date);
 
 	const gig = {
 		date,
 		time,
+		localeDateString,
 		keywords: null,
 		website: event.ticketUrl ? getAffiliateLink(event.ticketUrl) : null,
-		localeDateString,
 		...event
 	};
 
 	gig.furtherInfoContributorInitials ||= 'NB';
-
 	gig.calendarLink = createCalendarLink(gig, event);
+
 	return gig;
 };
