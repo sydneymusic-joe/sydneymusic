@@ -1,16 +1,16 @@
 export const csr = true;
 
-import APId from '#lib/server/datocms/index.js';
-import { formatDate, formatLocaleDateString, formatLastUpdated } from '#lib/util/dates.mjs';
+import { formatDate, formatLocaleDateString, formatLastUpdated } from '#lib/util/dates';
 import {
 	createCalendarLink,
 	getAffiliateLink,
 	formatGigEvent,
 	quickGroupBy
-} from '#lib/server/util.mjs';
+} from '#lib/server/util';
+import { getData } from '#lib/server/data/index';
 
-export async function load({ parent }) {
-	const { allEvents } = await parent();
+export async function load() {
+	const { allEvents } = await getData();
 
 	return {
 		lastUpdated: getLastUpdated(allEvents),

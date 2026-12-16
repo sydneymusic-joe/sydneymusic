@@ -1,10 +1,10 @@
 export const csr = false;
 
-import APId from '#lib/server/datocms/index.js';
+import { getData } from '#lib/server/data/index.js';
 import { quickGroupBy } from '#lib/server/util.mjs';
 
-export async function load({ parent }) {
-	const { allVenues } = await parent();
+export async function load() {
+	const { allVenues } = await getData();
 
 	const filteredVenues = allVenues.filter(
 		({ suburb, hideFromDirectory }) => !!suburb && !hideFromDirectory

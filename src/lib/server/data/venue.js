@@ -40,7 +40,7 @@ export function queryAllVenuesMeta(variables) {
 	return client.request(queryAllVenuesMetaDocument, variables);
 }
 
-export function queryAllVenues(variables) {
+export function queryVenues(variables) {
 	return client.request(queryAllVenuesDocument, variables);
 }
 
@@ -54,4 +54,10 @@ export function queryAllVenuesBatch(totalCount, { first = MAX_RESULT_COUNT } = {
 	}));
 
 	return client.batchRequests(batch);
+}
+
+export async function queryAllVenues() {
+	const { _allVenuesMeta } = await queryAllVenuesMeta();
+	const batchResponse = await queryAllVenuesBatch(_allVenuesMeta.count);
+	return batchResponse.flatMap((res) => res.data.allVenues);
 }

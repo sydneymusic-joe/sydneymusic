@@ -103,7 +103,7 @@ export function queryAllEventsMetaPast({ startDate }) {
 	return client.request(queryAllEventsMetaPastDocument, { startDate });
 }
 
-export function queryAllEvents({ startDate, first, offset = 0 }) {
+export function queryEvents({ startDate, first, offset = 0 }) {
 	return client.request(queryAllEventsDocument, { startDate, first, offset });
 }
 
@@ -132,4 +132,24 @@ export function queryAllEventsPastBatch(totalCount, { startDate, first = MAX_RES
 	}));
 
 	return client.batchRequests(batch);
+}
+
+export async function queryAllEvents() {
+	const currentDate = new Date();
+	currentDate.setHours(0, 0, 0, 0);
+
+	const variables = { startDate: currentDate.toISOString() };
+	const { _allEventsMeta } = await queryAllEventsMeta(variables);
+	const batchResponse = await queryAllEventsBatch(_allEventsMeta.count, variables);
+	return batchResponse.flatMap((res) => res.data.allEvents);
+}
+
+export async function queryAllEventsPast() {
+	const currentDate = new Date();
+	currentDate.setHours(0, 0, 0, 0);
+
+	const variables = { startDate: currentDate.toISOString() };
+	const { _allEventsMeta } = await queryAllEventsMetaPast(variables);
+	const batchResponse = await queryAllEventsPastBatch(_allEventsMeta.count, variables);
+	return batchResponse.flatMap((res) => res.data.allEvents);
 }
