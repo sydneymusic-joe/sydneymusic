@@ -1,12 +1,7 @@
 export const csr = true;
 
-import { formatDate, formatLocaleDateString, formatLastUpdated } from '#lib/util/dates';
-import {
-	createCalendarLink,
-	getAffiliateLink,
-	formatGigEvent,
-	quickGroupBy
-} from '#lib/server/util';
+import { formatLastUpdated } from '#lib/util/dates';
+import { formatGigEvent, quickGroupBy } from '#lib/server/util';
 import { getData } from '#lib/server/data/index';
 
 export async function load() {

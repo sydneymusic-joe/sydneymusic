@@ -18,7 +18,7 @@ export const quickGroupBy = (items, cb) => {
 	for (const item of items) {
 		const key = cb(item);
 		if (!map.has(key)) map.set(key, []);
-		map.set(key, [...map.get(key), item]);
+		map.get(key).push(item);
 	}
 	return Array.from(map, ([label, items]) => ({ label, items }));
 };

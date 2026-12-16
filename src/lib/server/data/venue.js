@@ -9,8 +9,12 @@ const queryAllVenuesMetaDocument = gql`
 `;
 
 const queryAllVenuesDocument = gql`
-	query AllVenues($first: IntType, $offset: IntType) {
-		allVenues(orderBy: [suburb_ASC, venueName_ASC], first: $first, skip: $offset) {
+	query AllVenues(
+		$orderBy: [VenueModelOrderBy] = [suburb_ASC, venueName_ASC]
+		$first: IntType
+		$offset: IntType
+	) {
+		allVenues(orderBy: $orderBy, first: $first, skip: $offset) {
 			...VenueFragment
 		}
 	}
@@ -44,20 +48,19 @@ export function queryVenues(variables) {
 	return client.request(queryAllVenuesDocument, variables);
 }
 
-export function queryAllVenuesBatch(totalCount, { first = MAX_RESULT_COUNT } = {}) {
+export function queryAllVenuesBatch(totalCount, { orderBy, first = MAX_RESULT_COUNT } = {}) {
 	const pageSize = Math.min(first, MAX_RESULT_COUNT);
 	const pagesToQuery = Math.ceil(totalCount / pageSize);
-
 	const batch = Array.from({ length: pagesToQuery }, (_, i) => ({
 		document: queryAllVenuesDocument,
-		variables: { first: pageSize, offset: pageSize * i }
+		variables: { first: pageSize, offset: pageSize * i, orderBy }
 	}));
 
 	return client.batchRequests(batch);
 }
 
-export async function queryAllVenues() {
-	const { _allVenuesMeta } = await queryAllVenuesMeta();
-	const batchResponse = await queryAllVenuesBatch(_allVenuesMeta.count);
+export async function queryAllVenues(variables) {
+	const { _allVenuesMeta } = await queryAllVenuesMeta(variables);
+	const batchResponse = await queryAllVenuesBatch(_allVenuesMeta.count, variables);
 	return batchResponse.flatMap((res) => res.data.allVenues);
 }

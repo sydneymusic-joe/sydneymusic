@@ -1,7 +1,5 @@
-import API from '#lib/server/datocms/index.js';
 import { formatDate, formatDay } from '#lib/util/dates.mjs';
-import { createCalendarLink, formatGigEvent, quickGroupBy } from '#lib/server/util.mjs';
-import { previewMode } from '#lib/globals.mjs';
+import { quickGroupBy } from '#lib/server/util.mjs';
 import { getData } from '#lib/server/data/index.js';
 
 export async function load({ params }) {
