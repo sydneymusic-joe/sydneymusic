@@ -1,94 +1,37 @@
 export const csr = true;
 
-import APId from '#lib/server/datocms/index.js';
-import { formatDate, groupBy } from '#lib/globals.mjs';
-import { createCalendarLink } from '#lib/server/global.mjs';
+import { formatLastUpdated } from '#lib/util/dates';
+import { formatGigEvent, quickGroupBy } from '#lib/server/util';
+import { getData } from '#lib/server/data/index';
 
-function formatLastUpdated(date) {
-	let lastUpdated = new Date(date);
-	return `${lastUpdated.getDate()} ${formatDate(lastUpdated)} @ ${lastUpdated
-		.toTimeString()
-		.substring(0, 5)}`;
-}
-function formatLocaleDateString(date) {
-	return new Date(date).toLocaleDateString('en-AU', {
-		weekday: 'long',
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric'
-	});
+export async function load() {
+	const { allEvents } = await getData();
+
+	return {
+		lastUpdated: getLastUpdated(allEvents),
+		gigs: formatGigGuide(allEvents)
+	};
 }
 
-const getLastUpdated = async () => {
-	const data = await APId(`{
-		allEvents(
-			orderBy: [_publishedAt_DESC],
-			first : 1
-			) {
-				_publishedAt
-			}
+function getLastUpdated(allEvents) {
+	let previousDate = new Date(0);
+
+	for (const event of allEvents) {
+		const nextDate = new Date(event._publishedAt);
+		if (nextDate > previousDate) {
+			previousDate = nextDate;
 		}
-	`);
-
-	if (!data) return null;
-	return formatLastUpdated(data.allEvents[0]._publishedAt);
-};
-
-const getGigs = async () => {
-	const d = new Date();
-
-	const pagesize = 400;
-	let iter = 0;
-
-	let data = [];
-	let query = '';
-	while (iter < 5) {
-		query += `
-		page${iter + 1}:allEvents(
-			orderBy: [gigStartDate_ASC],
-			first: ${pagesize},
-			skip:${iter * pagesize}
-			filter: { gigStartDate : {gte: "${new Date(d.setHours(0)).toISOString()}" }}
-		) {
-			id
-			gigStartDate
-			promotedName
-			ticketUrl
-			performersListJson
-			furtherInfo
-			furtherInfoContributorInitials
-			isFree
-			isPwyc
-			venue {
-				venueName
-				address
-				suburb
-				url,
-				slug
-			}
-		}
-		`;
-
-		iter++;
 	}
 
-	const page = await APId(`{
-		${query}
-	}`);
+	return formatLastUpdated(previousDate);
+}
 
-	for (iter = 1; iter < 6; iter++) {
-		const p = page['page' + iter];
-		if (p.length == 0) break;
+function formatGigGuide(allEvents) {
+	const gigs = allEvents.map((event) => {
+		const gig = formatGigEvent(event);
 
-		data = data.concat(p);
-	}
-
-	const gigs = data.map((event) => {
-		const date = new Date(event.gigStartDate);
-		const localeDateString = formatLocaleDateString(date);
-		const time = date.toLocaleTimeString('en-AU', { timeStyle: 'short' });
-		const keywords = [
-			localeDateString,
+		gig.keywords = [
+			gig.localeDateString,
 			event.promotedName ?? '',
 			(event.performersListJson ?? []).length ? event.performersListJson.join(' ') : '',
 			event.venue.venueName ?? '',
@@ -99,25 +42,11 @@ const getGigs = async () => {
 			.join(' ')
 			.trim();
 
-		const gig = {
-			date,
-			time,
-			keywords,
-			localeDateString,
-			...event
-		};
-
-		gig.calendarLink = createCalendarLink(gig);
-
 		return gig;
 	});
 
-	return { totalCount: gigs.length, items: groupBy(gigs, (g) => g.localeDateString) };
-};
-
-export async function load() {
 	return {
-		gigs: await getGigs(),
-		lastUpdated: await getLastUpdated()
+		totalCount: gigs.length,
+		items: quickGroupBy(gigs, (g) => g.localeDateString)
 	};
 }

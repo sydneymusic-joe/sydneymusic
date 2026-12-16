@@ -1,67 +1,15 @@
-import APId from '#lib/server/datocms/index.js';
-import { formatDate, groupBy, formatDay } from '#lib/globals.mjs';
-import { createCalendarLink } from '#lib/server/global.mjs';
-
-const getGigs = async () => {
-	const d = new Date();
-
-	const data = await APId(`{
-		allEvents(
-		  orderBy: [_publishedAt_DESC],
-		  first: 50,
-		  filter: { gigStartDate : { gte: "${new Date(d.setHours(0)).toISOString()}" } }
-		) {
-			gigStartDate
-			promotedName
-			ticketUrl
-			performersListJson
-			furtherInfo
-			furtherInfoContributorInitials
-			isFree
-			venue {
-			  venueName
-			  address
-			  suburb
-			  url,
-			  slug
-			}
-			_publishedAt
-			_firstPublishedAt
-		}
-	  }`);
-
-	if (data) {
-		let event = data.allEvents.map((i) => {
-			let { gigStartDate, ...rest } = i;
-
-			let dU = new Date(i._publishedAt);
-			let d = new Date(gigStartDate);
-
-			let gig = {
-				updatedNice: `${dU.toTimeString().substring(0, 5)} on ${dU.getDate()} ${formatDate(dU)}`,
-				isNew: i._publishedAt == i._firstPublishedAt,
-				date: d,
-				time:
-					(d.getHours() % 12) +
-					':' +
-					d.getMinutes().toString().padStart(2, '0') +
-					(d.getHours() >= 12 ? 'pm' : 'am'),
-				...rest
-			};
-
-			gig.calendarLink = createCalendarLink(gig);
-			return gig;
-		});
-
-		return event;
-	}
-	return {};
-};
+import { queryEvents } from '#lib/server/data/event';
+import { getData } from '#lib/server/data/index';
+import { formatGigEvent } from '#lib/server/util.mjs';
 
 export async function load() {
-	let gigs = await getGigs();
+	const { allEvents } = await getData();
 
-	return {
-		gigs
-	};
+	const gigs = allEvents
+		.slice()
+		.sort((a, b) => new Date(b._publishedAt) - new Date(a._publishedAt))
+		.slice(0, 49)
+		.map(formatGigEvent);
+
+	return { gigs };
 }

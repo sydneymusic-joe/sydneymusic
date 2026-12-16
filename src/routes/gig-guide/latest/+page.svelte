@@ -1,8 +1,8 @@
 <script>
 	import SeoSocial from '#lib/components/seo-social.svelte';
-	import { formatDay, formatDateLong } from '#lib/globals.mjs';
 	import Event from '#lib/components/event.svelte';
 	import Heading from '#lib/components/heading.svelte';
+	import { formatDay, formatDateLong } from '#lib/util/dates.mjs';
 
 	let { data } = $props();
 </script>
@@ -36,7 +36,7 @@
 					{#each data.gigs as event}
 						<div>
 							<div class="flex items-center space-x-2">
-								{#if event.isNew}
+								{#if event._publishedAt === event._firstPublishedAt}
 									<div
 										class="rounded-lg bg-red-500 px-3 py-px text-[10px] font-semibold text-white">
 										NEW
@@ -47,11 +47,21 @@
 										UPDATED
 									</div>
 								{/if}
-								<div class="text-[10px]">published at {event.updatedNice}</div>
+								<div class="text-[10px]">
+									{const datePublished = new Date(event._publishedAt)}
+									published at {datePublished.toLocaleTimeString('en-AU', { timeStyle: 'short' })} on
+									{datePublished.toLocaleDateString('en-AU', {
+										month: 'long',
+										day: 'numeric',
+										year: 'numeric'
+									})}
+								</div>
 							</div>
 							<div class="mt-2 text-sm font-bold uppercase">
-								{formatDay(event.date)}, <span class="text-ruby">{formatDateLong(event.date)}</span>
-								{1900 + event.date.getYear()}
+								{event.localeDateString.split(' ')[0]},
+								<span class="text-ruby"
+									>{event.localeDateString.split(' ').slice(1, 3).join(' ')}</span>
+								{event.localeDateString.split(' ').slice(-1)}
 							</div>
 							<Event
 								name={event.promotedName}

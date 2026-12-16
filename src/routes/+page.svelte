@@ -87,7 +87,7 @@
 													performers={event.performersListJson}
 													calendarLink={event.calendarLink}
 													venue={event.venue}
-													website={event.ticketUrl}
+													website={event.website}
 													time={event.time}
 													initials={event.furtherInfoContributorInitials} />
 											</div>

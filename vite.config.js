@@ -9,6 +9,7 @@ export default defineConfig({
 	plugins: [
 		tailwind(),
 		sveltekit({
+			inlineStyleThreshold: 4096,
 			preprocess: vitePreprocess(),
 			adapter: adapter(),
 			prerender: {

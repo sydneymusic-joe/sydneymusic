@@ -10,7 +10,8 @@ export const client = new GraphQLClient(`https://graphql.datocms.com/`, {
 	}
 });
 
-export default (query) =>
-	client.request(gql`
+export default (query) => {
+	return client.request(gql`
 		${query}
 	`);
+};
