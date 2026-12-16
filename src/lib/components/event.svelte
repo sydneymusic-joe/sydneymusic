@@ -42,9 +42,11 @@
 				<a
 					href="/gig-guide/venues/{venue.slug}"
 					class="venue transition-colors duration-100 ease-in-out hover:text-black hover:underline">
-					{venue.venueName},
+					{venue.venueName}{venue.suburb && ', '}
 				</a>
-				<span> {venue.suburb}</span>
+				{#if venue.suburb}
+					<span>{venue.suburb}</span>
+				{/if}
 			{/if}
 		</p>
 	</div>
