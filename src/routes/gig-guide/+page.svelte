@@ -209,9 +209,23 @@
 </script>
 
 <SeoSocial title="Gig Guide" />
+<picture>
+	<source
+		srcset="/canman-gigs@2x.png 2560w, /canman-gigs@1x.png 1280w"
+		media="(min-width : 640px)"
+	/>
+	<source srcset="/canman-gigs-mobile.png" media="(max-width : 640px)" />
+	<img
+		src="/canman-gigs@1x.png"
+		alt="SydneyMusic.net mascot Can Man loves a gig"
+		class="aspect-3/1 sm:aspect-banner object-cover w-full mx-auto lg:max-w-5xl"
+	/>
+</picture>
+
+
 
 <main class="min-h-screen w-screen">
-	<header class="bg-gray-200 mt-8 py-8">
+	<header class="pt-5">
 		<!-- header -->
 		<div class="place-self-center md:place-self-auto">
 			<div class="flex flex-col items-center place-self-center">
@@ -227,22 +241,18 @@
 			<div class="mt-3 text-center font-semibold">
 				There are {new Intl.NumberFormat('en-AU').format(data.gigs.totalCount)} gigs to be explored below.
 			</div>
-		</div>
-		<div
-			class="max-w-xs m-auto bg-white md:max-w-4xl flex flex-wrap place-self-center justify-center items-center mt-5 border-2 border-black border-solid rounded border-2 p-2.5 shadow-[5px_5px] shadow-gray-500"
-			style="/*background-image : url(/teebg.jpg); background-size : cover; background-position : center 35%*/">
-			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-fan" target="_blank"><img src="/merch-maya-fan.jpg" class="h-48" alt="SydneyMusic folding fan" /></a></div>
-			<div><a href="https://store.sydneymusic.net/products/hot-shows-in-your-area-t-shirt" target="_blank"><img src="/merch-tees.jpg" class="h-48" alt="‘Hot Shows’ SydneyMusic tee light and dark colourways" /></a></div>
-			<div class="md:max-w-lg mt-4 md:mt-0 px-4 flex flex-col items-center justify-items-end">
-				<Heading class="font-medium m-0" variant="md" level={3}>Support SydneyMusic ...</Heading>
-				<div class="text-center">... and cross someone off your pressie list!</div>
-				<Button
-					href="https://store.sydneymusic.net"
-					class="text-md mt-5"
-					variant="primary"
-					label="T-shirts! Fans! Stickers!"></Button>
-					<div class="text-sm mt-2">or <a href="https://square.link/u/eS7bgm8M" target="_blank" class="underline">make a donation</a> as a gift</div>
-			<div class="text-xs italic mt-3 text-center">Free next-day pickup, or order by 16/12 for holidays</div>
+			<div class="mt-3 space-y-1 flex-col flex">
+				<div class="text-center uppercase text-xs font-medium">Made possible with the support of:</div>
+				<div class="flex flex-row items-center place-self-center gap-x-3 mx-5">
+					<div><img src="/sponsors-rode.svg" class="h-4" /></div>
+					<div><img src="/Logo-NSWGovSoundNSW.png" class="h-6" /></div>
+					<div><img src="/logos/neilson.png" class="h-6" /></div>
+				</div>
+				<div class="text-center text-xs">and our amazing <span class="font-semibold">{data.donorStats.recurringDonorCount}</span> monthly supporters</div>
+				<div class="text-center"><a href="/support" class="underline font-semibold">Become a supporter today!</a>
+				<div class="text-center text-xs">(We need your help! We’re only <span class="font-semibold">{data.donorStats.totalFundedPercent}%</span> funded for FY27)</div>
+				</div>
+				
 			</div>
 		</div>
 	</header>

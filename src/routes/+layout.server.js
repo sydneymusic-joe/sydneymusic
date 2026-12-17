@@ -31,7 +31,7 @@ export async function load({ fetch }) {
 
 	const data = await donorStatsPromise;
 
-	const sponsorPercent = 20 /* RØDE */ + 22.2 /* Neilson Foundation */ + 8.7; /* GigTea */
+	const sponsorPercent = 20 /* RØDE */ + 22.2 /* Neilson Foundation */ + 4.0; /* GigTea */
 	const recurringBudgetPercent = data?.recurringBudgetPercent ?? 22;
 
 	const totalFundedPercent = Math.round(sponsorPercent + recurringBudgetPercent);
