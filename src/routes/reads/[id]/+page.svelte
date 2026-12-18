@@ -21,7 +21,7 @@
 	<div class="space-y-10">
 		<div>
 			<div class="prose prose-xl">
-				<Heading level={1} variant="2xl" class="uppercase">{data.headline}</Heading>
+				<Heading level={1} variant="lg" class="uppercase">{data.headline}</Heading>
 			</div>
 		</div>
 		<div class="grid lg:grid-cols-sidebar-right">
