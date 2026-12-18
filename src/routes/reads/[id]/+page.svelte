@@ -16,12 +16,12 @@
 	description={data.excerpt}
 />
 
-<div class="mx-auto max-w-5xl px-5 pt-16 pb-24 lg:pt-24">
+<div class="mx-auto max-w-5xl px-5 pt-8 pb-24">
 	<!-- First section -->
 	<div class="space-y-10">
 		<div>
 			<div class="prose prose-xl">
-				<Heading level={1} variant="lg" class="uppercase">{data.headline}</Heading>
+				<Heading level={1} variant="lg">{data.headline}</Heading>
 			</div>
 		</div>
 		<div class="grid lg:grid-cols-sidebar-right">
